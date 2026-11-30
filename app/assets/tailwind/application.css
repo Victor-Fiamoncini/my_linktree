@@ -251,6 +251,11 @@ html {
   }
 }
 
+/* The Ashen Vault dialog (native <dialog> + showModal()): dim the page behind it */
+dialog::backdrop {
+  background-color: color-mix(in srgb, var(--color-ctp-crust) 78%, transparent);
+}
+
 /* The "!" over an NPC's head: hops up in whole pixels, lands with a small rebound, then waits */
 @utility animate-hop {
   animation: hop 1.6s steps(1) infinite;

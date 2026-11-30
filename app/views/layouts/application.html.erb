@@ -59,6 +59,8 @@
   </head>
 
   <body class="bg-ctp-base text-ctp-text flex min-h-screen flex-col font-sans antialiased" data-controller="theme" data-theme-titles-value="<%= t("shared.header.theme_title").to_json %>">
+    <%= render "shared/game_banner" %>
+
     <%= render "shared/header" %>
 
     <%= yield %>
