@@ -253,7 +253,7 @@ config/
   `<html lang>`. Body paragraphs span their container's full width; only the hero's
   paragraphs stay capped (58ch, beside the stat sheet), and its tagline stays left-aligned. The page is checked down to 320px. `main` is `overflow-x-clip`, so anything too wide is
   silently cut off rather than scrolling the page: measure element rects, don't trust `scrollWidth`.
-  The stack grid under the hero (`ExperiencesHelper::STACK`) derives each item's category and
+  The stack grid under the experience map (`ExperiencesHelper::STACK`) derives each item's category and
   "used in" companies from `profile.yml`. The experience map and the MCP tool menu are WAI-ARIA
   tablists sharing `tabs_controller.js`, styled off `aria-selected`.
 - **Edge WAF (Cloudflare)**: production sits behind Cloudflare with **Block AI bots** on site-wide,

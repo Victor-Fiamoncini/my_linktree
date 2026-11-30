@@ -3,7 +3,7 @@
   usage_for = ->(item) { item[:companies].any? ? item[:companies].join(", ") : t("pages.stack.not_in_log") }
   first = items.first
 %>
-<section aria-labelledby="stack-heading" class="flex w-full max-w-[1080px] flex-col gap-5 pt-6 pb-14" data-controller="stack">
+<section aria-labelledby="stack-heading" class="flex w-full max-w-[1080px] flex-col gap-5 pt-4 pb-14" data-controller="stack">
   <div class="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2">
     <h2 id="stack-heading" class="text-ctp-text font-pixel text-[22px] font-medium"><%= t("pages.stack.heading") %></h2>
     <p class="text-ctp-subtext0 font-mono text-[13px]"><%= t("pages.stack.hint", count: items.size) %></p>
