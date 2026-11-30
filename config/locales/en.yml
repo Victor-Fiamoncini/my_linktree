@@ -65,12 +65,13 @@ en:
   pages:
     hero:
       lede: "Software Engineer since %{year}, across company and freelance projects."
-      intro_html: "I build full-stack products mostly using %{rails_link} and %{nextjs_link}, from relational schema design and background jobs to server components and everything in between, with end-to-end ownership all the way to production."
-      rails_link_title: "Ruby on Rails official website"
-      nextjs_link_title: "Next.js official website"
+      intro: "I turn product ideas into reliable web and mobile software, handling data modeling, async workflows, APIs, and clean user interfaces, with end-to-end ownership from initial architecture to production deploys and monitoring. Whether joining an existing team or taking a scope from zero, I focus on shipping maintainable systems that solve real problems without unnecessary complexity."
       pull_quote: "Fixed-scope engagements, senior execution, no hand-holding."
-      agents_note: "Lately that includes shipping things AI agents can talk to directly, like the MCP server running this very page."
+      agents_note: "That also includes building tools, APIs, and MCP servers that AI agents can talk to directly."
       photo_alt: "Victor Fiamoncini"
+      age:
+        one: "%{count} year old"
+        other: "%{count} years old"
       photo_link_title: "Victor Fiamoncini on LinkedIn"
       open_badge: "Open to remote roles"
       stats:
@@ -148,7 +149,7 @@ en:
   telemetry_page:
     title: "Live Agent Telemetry"
     og_title: "Live Agent Telemetry — Victor Fiamoncini"
-    description: "Watch AI agents connect to Victor Fiamoncini's MCP server in real time — tool calls, timestamps, and live activity."
+    description: "Watch AI agents connect to Victor Fiamoncini's MCP server in real time: tool calls, timestamps, and live activity."
     prompt: "$ tail -f /var/log/agents.log"
     heading: "Live Agent Telemetry"
     intro_html: "A live feed of the most recent %{mcp} tool calls hitting this portfolio, refreshed as they happen. Each entry shows which tool an agent called and when, whether it's reading my resume, checking availability, or booking a meeting."

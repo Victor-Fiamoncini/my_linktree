@@ -11,16 +11,12 @@
       <%= t("pages.hero.lede", year: start_year_of_work) %>
     </p>
 
-    <%
-      rails_link = link_to("Ruby on Rails", "https://rubyonrails.org/", target: "_blank", rel: "noopener noreferrer", title: t("pages.hero.rails_link_title"), class: "link-px [--link-accent:var(--color-ctp-red)]")
-      nextjs_link = link_to("Next.js", "https://nextjs.org/", target: "_blank", rel: "noopener noreferrer", title: t("pages.hero.nextjs_link_title"), class: "link-px [--link-accent:var(--color-ctp-blue)]")
-    %>
     <p class="text-ctp-subtext1 mb-8 max-w-[58ch] text-lg leading-[1.7] text-pretty hyphens-auto min-[640px]:text-justify">
-      <%= t("pages.hero.intro_html", rails_link: rails_link, nextjs_link: nextjs_link) %>
+      <%= t("pages.hero.intro") %>
     </p>
 
     <figure class="bg-ctp-crust px-dialog relative mx-1 mt-3.5 mb-9 max-w-[50ch] px-[26px] pt-[26px] pb-[30px]">
-      <figcaption class="bg-ctp-yellow text-on-accent px-raised-sm absolute -top-[18px] left-[18px] px-2.5 py-0.5 font-pixel text-[15px]">Victor</figcaption>
+      <figcaption class="bg-ctp-yellow text-on-accent px-raised-sm absolute -top-[18px] left-[18px] px-2.5 py-0.5 flex items-center gap-2 font-pixel text-[15px]">Victor<span aria-hidden="true" class="block h-[11px] w-[6px]"><%= svg_icon(:cursor) %></span></figcaption>
       <blockquote class="text-ctp-text text-[19px] leading-normal font-bold">“<%= t("pages.hero.pull_quote") %>”</blockquote>
       <span class="text-ctp-yellow animate-blink absolute right-[18px] bottom-3 block h-2 w-3.5"><%= svg_icon(:caret_down) %></span>
     </figure>
@@ -42,6 +38,7 @@
       target="_blank"
       rel="noopener noreferrer"
       aria-label="<%= t("pages.hero.photo_link_title") %>"
+      aria-describedby="hero-age"
       title="<%= t("pages.hero.photo_link_title") %>"
       class="group px-panel press relative block"
       data-controller="photo-pixelate"
@@ -64,7 +61,11 @@
         class="bg-ctp-mantle pointer-events-none absolute inset-0 block h-full w-full opacity-100 transition-opacity duration-500 ease-out [image-rendering:pixelated] group-hover:opacity-0"
       ></canvas>
 
-      <span aria-hidden="true" class="bg-ctp-yellow text-on-accent px-raised-sm animate-hop absolute -top-[26px] right-[18px] flex h-9 w-7 items-center justify-center [&>svg]:h-[21px] [&>svg]:w-[6px]"><%= svg_icon(:exclaim) %></span>
+      <span title="<%= t("pages.hero.age", count: @age) %>" class="bg-ctp-yellow text-on-accent px-raised-sm animate-hop absolute -top-[34px] right-[18px] flex h-11 items-center gap-2 px-2.5 font-pixel text-[23px] font-semibold">
+        <span aria-hidden="true" class="text-ctp-red block h-[16px] w-[18px]"><%= svg_icon(:heart) %></span>
+        <span aria-hidden="true"><%= @age %></span>
+        <span id="hero-age" class="sr-only"><%= t("pages.hero.age", count: @age) %></span>
+      </span>
     </a>
 
     <dl class="bg-ctp-mantle px-panel grid grid-cols-[auto_1fr] items-center gap-x-[18px] gap-y-3 px-[22px] py-5">

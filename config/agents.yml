@@ -40,7 +40,7 @@ shared: &shared
 
     > Software engineer, available for hire. This site runs an MCP server so an agent can read the resume, get a cited summary of how I fit a job description, check open meeting slots and book one, without a human in the loop.
 
-    No authentication and no signup — point an MCP client at the endpoint below and call a tool. Every call shows up on a public live feed.
+    No authentication and no signup. Point an MCP client at the endpoint below and call a tool. Every call shows up on a public live feed.
 
     ## MCP server
 
