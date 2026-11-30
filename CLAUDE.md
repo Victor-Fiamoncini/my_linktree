@@ -242,7 +242,7 @@ config/
   `font-sans` (Atkinson Hyperlegible Next). Borders are the `px-*` utilities in
   `app/assets/tailwind/application.css` — a box-shadow in four directions draws a border with notched
   corners, plus a stepped drop shadow — tuned per element via `--px-line`/`--px-ink`/`--px-drop`/
-  `--px-step`. Shadows take no layout space, so framed elements need ~8px of room (`m-1`/`p-1` on
+  `--px-step`, except `px-panel` (a **Window**), whose finish is fixed. Shadows take no layout space, so framed elements need ~8px of room (`m-1`/`p-1` on
   the parent) or `overflow` clips them. Nothing rotates, motion moves in `steps()`, and the blink
   cursor stops under `prefers-reduced-motion`. Sprites are `svg_icon` entries drawn on a tiny grid
   with `shape-rendering="crispEdges"`. The theme is server-rendered
@@ -253,9 +253,10 @@ config/
   `<html lang>`. Body paragraphs span their container's full width; only the hero's
   paragraphs stay capped (58ch, beside the stat sheet), and its tagline stays left-aligned. The page is checked down to 320px. `main` is `overflow-x-clip`, so anything too wide is
   silently cut off rather than scrolling the page: measure element rects, don't trust `scrollWidth`.
-  The stack grid under the experience map (`ExperiencesHelper::STACK`) derives each item's category and
-  "used in" companies from `profile.yml`. The experience map and the MCP tool menu are WAI-ARIA
-  tablists sharing `tabs_controller.js`, styled off `aria-selected`.
+  The experience map and the MCP tool menu are WAI-ARIA
+  tablists sharing `tabs_controller.js`, styled off `aria-selected`. Every panel is a **Window**
+  (`px-panel`, one fixed finish); code panels are **Terminal windows** whose title bar is
+  `shared/_terminal_bar` (see `GLOSSARY.md`).
 - **Edge WAF (Cloudflare)**: production sits behind Cloudflare with **Block AI bots** on site-wide,
   which would 403 agent traffic before it reaches this app. `/api/mcp` is exempted by a
   dashboard-only Custom Rule (Skip) that must have **both** "All managed rules" and "All Super Bot

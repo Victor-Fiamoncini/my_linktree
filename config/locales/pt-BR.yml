@@ -83,14 +83,6 @@ pt-BR:
           one: "%{count} ano"
           other: "%{count} anos"
         status_label: "status"
-    stack:
-      heading: "Stack"
-      hint:
-        one: "%{count} item · toque nele para ver onde usei"
-        other: "%{count} itens · toque num item para ver onde usei"
-      used_in: "usado em:"
-      not_in_log: "— fora do career.log"
-      item_title: "Ver onde usei %{name}"
     experiences:
       prompt: "$ cat career.log"
       heading: "Onde eu trabalhei"

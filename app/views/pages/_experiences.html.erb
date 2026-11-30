@@ -57,7 +57,7 @@
         aria-labelledby="experience-tab-<%= key %>"
         data-tabs-target="panel"
         data-tabs-key="<%= key %>"
-        class="bg-ctp-mantle px-panel m-1 min-w-0 flex-[999_1_560px] animate-[fr-fade_0.28s_steps(3)_both] [--px-drop:var(--tab-accent)] [--px-step:5px] <%= accent[:accent] %> <%= "hidden" unless index.zero? %>"
+        class="bg-ctp-mantle px-panel m-1 min-w-0 flex-[999_1_560px] animate-[fr-fade_0.28s_steps(3)_both] <%= accent[:accent] %> <%= "hidden" unless index.zero? %>"
       >
         <div class="<%= accent[:fill] %> flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5 px-5 py-4 min-[640px]:px-7">
           <span class="font-pixel text-[28px] leading-tight font-semibold"><%= group[:company] %></span>

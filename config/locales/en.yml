@@ -83,14 +83,6 @@ en:
           one: "%{count} year"
           other: "%{count} years"
         status_label: "status"
-    stack:
-      heading: "Stack"
-      hint:
-        one: "%{count} item · pick it to see where I used it"
-        other: "%{count} items · pick one to see where I used it"
-      used_in: "used in:"
-      not_in_log: "— not in career.log"
-      item_title: "Show where I used %{name}"
     experiences:
       prompt: "$ cat career.log"
       heading: "Where I've worked"

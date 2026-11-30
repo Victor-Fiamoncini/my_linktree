@@ -22,6 +22,14 @@ RSpec.describe "Errors", type: :request do
     expect(page.at("h1").text).to eq(I18n.t("errors.not_found.heading", locale: :en))
   end
 
+  it "frames the shell error in a terminal window with traffic lights" do
+    get "/en/nope"
+
+    bar = page.at_css("[data-terminal-bar]")
+    expect(bar.at_css("[data-terminal-title]").text).to eq("zsh")
+    expect(bar.css("[data-traffic-light]").size).to eq(3)
+  end
+
   it "renders the Portuguese 404 page under /pt-BR" do
     get "/pt-BR/nope"
 

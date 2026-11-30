@@ -135,7 +135,8 @@ html {
    notched out, and a two-part offset draws a stepped drop shadow. Shadows take no layout space,
    so leave at least 8px (m-2 / p-2 on the parent) around anything framed, or it gets clipped.
    Override per element: --px-line (outline), --px-ink (filled blocks), --px-drop (shadow color),
-   --px-step (shadow size). `press` sets --px-drop to transparent while held. */
+   --px-step (shadow size, not px-panel). Every Window (px-panel) shares one finish: only `press`
+   touches it, setting --px-drop to transparent while held. */
 @utility px-frame {
   --px-l: var(--px-line, var(--color-line));
   box-shadow: 0 -4px 0 0 var(--px-l), 0 4px 0 0 var(--px-l), -4px 0 0 0 var(--px-l), 4px 0 0 0 var(--px-l);
@@ -149,11 +150,10 @@ html {
 @utility px-panel {
   --px-l: var(--px-line, var(--color-line));
   --px-d: var(--px-drop, var(--color-px-shadow));
-  --px-s: var(--px-step, 4px);
   box-shadow:
     0 -4px 0 0 var(--px-l), 0 4px 0 0 var(--px-l), -4px 0 0 0 var(--px-l), 4px 0 0 0 var(--px-l),
     inset 0 4px 0 0 var(--color-px-hi),
-    var(--px-s) calc(var(--px-s) * 2) 0 0 var(--px-d), calc(var(--px-s) * 2) var(--px-s) 0 0 var(--px-d);
+    4px 8px 0 0 var(--px-d), 8px 4px 0 0 var(--px-d);
 }
 
 @utility px-raised {
