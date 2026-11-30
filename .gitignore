@@ -43,3 +43,6 @@
 
 # Ignore SimpleCov output.
 /coverage
+
+# Local agent scratch space
+/.scratch/

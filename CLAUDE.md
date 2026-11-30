@@ -342,3 +342,17 @@ Use `travel_to` (`ActiveSupport::Testing::TimeHelpers`, included globally) for a
 
 Rubocop with `rubocop-rails-omakase` (Rails' default Omakase style — no custom `.rubocop.yml`
 rules beyond what the generator added). Run `bin/rubocop -A` to auto-correct.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues for `Victor-Fiamoncini/my_linktree` (via `gh`). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
