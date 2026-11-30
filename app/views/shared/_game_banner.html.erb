@@ -1,0 +1,73 @@
+<%# A slim strip above the header, drawn in Ashen Vault's own title-screen colours rather than Catppuccin, so it reads as a different world in both themes. It opens a details dialog; the dialog links out to the release. %>
+<div data-controller="game-modal" class="w-full">
+  <button
+    type="button"
+    aria-haspopup="dialog"
+    aria-controls="game-modal"
+    title="<%= t("shared.game_banner.title") %>"
+    data-action="game-modal#open"
+    class="group flex w-full cursor-pointer items-center justify-center gap-3 bg-[#14100c] px-5 py-1.5 shadow-[inset_0_-2px_0_0_#aa8746] min-[640px]:px-8"
+  >
+    <%= image_tag "ashen_vault_emblem.svg", alt: "", width: 21, height: 23, class: "h-[34.5px] w-[31.5px] shrink-0 [image-rendering:pixelated]" %>
+
+    <span class="font-pixel text-[17px] leading-none whitespace-nowrap text-[#ffdc8c]">Ashen Vault</span>
+
+    <span class="text-[15px] leading-tight text-[#8c826e] max-[639px]:hidden"><%= t("shared.game_banner.pitch") %></span>
+
+    <span class="font-pixel text-[17px] leading-none whitespace-nowrap text-[#ffdc8c] underline decoration-[#aa8746] decoration-2 underline-offset-4 group-hover:decoration-[#ffdc8c] group-focus-visible:decoration-[#ffdc8c]">
+      <%= t("shared.game_banner.cta") %>
+    </span>
+  </button>
+
+  <dialog
+    id="game-modal"
+    data-game-modal-target="dialog"
+    data-action="click->game-modal#closeOnBackdrop"
+    aria-labelledby="game-modal-title"
+    class="bg-ctp-mantle text-ctp-text px-panel m-auto w-[min(560px,calc(100vw-2rem))] max-h-[calc(100vh-2rem)] overflow-y-auto p-0 [--px-step:6px]"
+  >
+    <div class="bg-ctp-crust flex items-center justify-between gap-3 px-4 py-2.5 shadow-[0_4px_0_0_var(--color-line)] min-[640px]:px-5">
+      <span class="text-ctp-yellow min-w-0 truncate font-mono text-[13px] font-bold"><%= t("shared.ashen_vault.prompt") %></span>
+
+      <span class="flex items-center gap-3">
+        <span class="text-ctp-subtext0 font-mono text-xs whitespace-nowrap"><%= t("shared.ashen_vault.version") %></span>
+        <button
+          type="button"
+          data-action="game-modal#close"
+          aria-label="<%= t("shared.ashen_vault.close") %>"
+          title="<%= t("shared.ashen_vault.close") %>"
+          class="bg-ctp-surface0 text-ctp-text px-frame-sm press inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center"
+        >
+          <span aria-hidden="true" class="block h-3 w-3"><%= svg_icon(:times) %></span>
+        </button>
+      </span>
+    </div>
+
+    <div class="p-5 min-[640px]:p-6">
+      <img src="/ashen-vault-logo.svg" alt="<%= t("shared.ashen_vault.logo_alt") %>" width="640" height="200" class="mx-auto mb-4 block h-auto w-full max-w-[340px]">
+
+      <p class="text-ctp-subtext0 mb-1 font-mono text-xs"><%= t("shared.ashen_vault.eyebrow") %></p>
+
+      <h2 id="game-modal-title" class="text-ctp-text mb-2.5 font-pixel text-[clamp(24px,4vw,32px)] leading-[1.05] font-semibold"><%= t("shared.ashen_vault.heading") %></h2>
+
+      <p class="text-ctp-subtext1 mb-5 text-base leading-[1.6] text-pretty hyphens-auto min-[640px]:text-justify">
+        <%= t("shared.ashen_vault.intro") %>
+      </p>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 p-0.5">
+        <a
+          href="<%= SeoConfig::ASHEN_VAULT_RELEASE_URL %>"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="<%= t("shared.ashen_vault.cta_title") %>"
+          class="bg-ctp-yellow text-on-accent px-raised-sm press inline-flex min-h-[46px] items-center gap-2 px-5 font-pixel text-base font-semibold"
+        >
+          <span aria-hidden="true" class="block h-3 w-[7px]"><%= svg_icon(:cursor) %></span>
+          <%= t("shared.ashen_vault.cta") %> <span aria-hidden="true">↗</span>
+        </a>
+
+        <span class="text-ctp-subtext0 font-mono text-xs"><%= t("shared.ashen_vault.platforms") %></span>
+      </div>
+    </div>
+  </dialog>
+</div>

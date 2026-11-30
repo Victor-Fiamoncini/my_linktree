@@ -34,6 +34,21 @@ pt-BR:
       built_with: "feito com"
       back_to_top: "voltar ao topo"
       back_to_top_title: "Voltar ao topo da página"
+    game_banner:
+      title: "Ver detalhes e baixar Ashen Vault, meu jogo"
+      pitch: "Meu RPG dungeon crawler no estilo PS1 foi lançado."
+      cta: "Baixar v1.0.0"
+    ashen_vault:
+      close: "Fechar"
+      prompt: "$ ./ashen-vault --play"
+      version: "v1.0.0"
+      eyebrow: "Um jogo de Victor Fiamoncini"
+      heading: "Jogue Ashen Vault"
+      logo_alt: "Ashen Vault — beneath the silent bell"
+      intro: "Um dungeon crawler em primeira pessoa, lento e atmosférico, com gráficos da era PS1, escrito em Python com raylib. Cada textura, modelo e som é gerado em código."
+      cta: "Baixar e jogar"
+      cta_title: "Baixar Ashen Vault v1.0.0 do GitHub Releases"
+      platforms: "Linux · Windows · macOS"
     external_link:
       title: "Abrir meu perfil no %{name} em uma nova aba"
     get_in_touch_button:
@@ -50,12 +65,13 @@ pt-BR:
   pages:
     hero:
       lede: "Engenheiro de Software desde %{year}, em empresas e projetos freelance."
-      intro_html: "Eu construo produtos full-stack majoritariamente com %{rails_link} e %{nextjs_link}, desde o design de esquemas relacionais e jobs em background até server components e tudo o que há no meio, com responsabilidade de ponta a ponta até a produção."
-      rails_link_title: "Site oficial do Ruby on Rails"
-      nextjs_link_title: "Site oficial do Next.js"
+      intro: "Eu transformo ideias de produto em software web e mobile confiável, cuidando de modelagem de dados, fluxos assíncronos, APIs e interfaces limpas, com responsabilidade de ponta a ponta, da arquitetura inicial ao deploy em produção e ao monitoramento. Seja entrando em um time existente ou assumindo um escopo do zero, meu foco é entregar sistemas sustentáveis que resolvem problemas reais, sem complexidade desnecessária."
       pull_quote: "Projetos de escopo fechado, execução sênior, sem necessidade de acompanhamento constante."
-      agents_note: "Ultimamente isso inclui lançar coisas com as quais agentes de IA podem conversar diretamente, como o servidor MCP que roda esta própria página."
+      agents_note: "Isso também inclui construir ferramentas, APIs e servidores MCP com os quais agentes de IA podem conversar diretamente."
       photo_alt: "Victor Fiamoncini"
+      age:
+        one: "%{count} ano"
+        other: "%{count} anos"
       photo_link_title: "Victor Fiamoncini no LinkedIn"
       open_badge: "Aberto a vagas remotas"
       stats:
@@ -83,7 +99,7 @@ pt-BR:
     contact_form_section:
       prompt: "$ echo \"vamos conversar\""
       heading: "Vamos conversar"
-      intro: "Trabalhando em algo interessante? Estou sempre aberto a vagas remotas, trabalhos freelance e colaborações fullstack — do desenvolvimento frontend e backend a sistemas agênticos, landing pages e aplicativos mobile. Deixe alguns detalhes abaixo se você tiver um projeto em mente, e eu retornarei o mais rápido possível. Vamos conversar!"
+      intro: "Trabalhando em algo interessante? Estou sempre aberto a vagas remotas, trabalhos freelance e colaborações fullstack, do desenvolvimento frontend e backend a sistemas agênticos, landing pages e aplicativos mobile. Deixe alguns detalhes abaixo se você tiver um projeto em mente, e eu retornarei o mais rápido possível. Vamos conversar!"
     contact_form:
       name_label: "nome"
       email_label: "email"
@@ -133,7 +149,7 @@ pt-BR:
   telemetry_page:
     title: "Telemetria de Agentes ao Vivo"
     og_title: "Telemetria de Agentes ao Vivo — Victor Fiamoncini"
-    description: "Acompanhe agentes de IA se conectando ao servidor MCP de Victor Fiamoncini em tempo real — chamadas de ferramentas, horários e atividade ao vivo."
+    description: "Acompanhe agentes de IA se conectando ao servidor MCP de Victor Fiamoncini em tempo real: chamadas de ferramentas, horários e atividade ao vivo."
     prompt: "$ tail -f /var/log/agents.log"
     heading: "Telemetria de Agentes ao Vivo"
     intro_html: "Um feed ao vivo das chamadas de ferramentas %{mcp} mais recentes recebidas por este portfólio, atualizado em tempo real. Cada entrada mostra qual ferramenta um agente chamou e quando, seja lendo meu currículo, checando disponibilidade ou agendando uma reunião."

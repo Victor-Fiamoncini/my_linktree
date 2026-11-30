@@ -12,6 +12,7 @@ class PagesController < ApplicationController
     xp_years = GetXpYearsUseCase.new
     @start_year_of_work = xp_years.start_year_of_work
     @xp_years = xp_years.execute
+    @age = GetAgeUseCase.new.execute
   end
 
   private

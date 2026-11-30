@@ -220,10 +220,10 @@ shared: &shared
       translations:
         en:
           name: Frontend & Backend Software Development
-          description: Full-stack web systems — from user interfaces to APIs and databases.
+          description: Full-stack web systems, from user interfaces to APIs and databases.
         pt-BR:
           name: Desenvolvimento de Software Frontend & Backend
-          description: Sistemas web full-stack — de interfaces de usuário a APIs e bancos de dados.
+          description: Sistemas web full-stack, de interfaces de usuário a APIs e bancos de dados.
     - id: 2
       translations:
         en:
