@@ -1,0 +1,14 @@
+<%# locals: (title:, size: :md, verb: nil, actions: nil) %>
+<% bar_class = { md: "pr-2 shadow-[0_4px_0_0_var(--color-line)]", sm: "pr-4 shadow-[0_2px_0_0_var(--color-line)]" }.fetch(size) %>
+<div data-terminal-bar class="bg-term-bar flex items-center justify-between gap-3 py-2 pl-4 <%= bar_class %>">
+  <div class="flex min-w-0 items-center gap-3">
+    <span aria-hidden="true" class="flex shrink-0 gap-1.5">
+      <% %w[bg-ctp-red bg-ctp-yellow bg-ctp-green].each do |color| %>
+        <span data-traffic-light class="h-3 w-3 <%= color %>"></span>
+      <% end %>
+    </span>
+    <% if verb %><span class="text-term-yellow font-mono text-[13px] font-bold"><%= verb %></span><% end %>
+    <span data-terminal-title class="text-term-text min-w-0 truncate font-mono text-[13px] font-bold"><%= title %></span>
+  </div>
+  <%= actions %>
+</div>

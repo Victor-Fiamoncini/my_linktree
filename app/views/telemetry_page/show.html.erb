@@ -21,10 +21,8 @@
       <%= t("telemetry_page.live") %>
     </div>
 
-    <div class="bg-term-bg px-panel m-1 text-left [--px-drop:var(--color-ctp-pink)] [--px-step:6px]">
-      <div class="bg-term-bar flex items-center gap-3 px-4 py-2.5 shadow-[0_4px_0_0_var(--color-line)]">
-        <span class="text-term-text font-mono text-[13px] font-bold">agents.log</span>
-      </div>
+    <div class="bg-term-bg px-panel m-1 text-left">
+      <%= render "shared/terminal_bar", title: "agents.log" %>
 
       <div class="px-4 py-3" data-controller="telemetry-feed" data-telemetry-feed-url-value="<%= api_telemetry_path %>">
         <p data-telemetry-feed-target="loading" class="text-ctp-subtext1 py-2 font-mono text-xs"><%= t("telemetry_page.loading") %></p>

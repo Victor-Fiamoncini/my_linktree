@@ -18,8 +18,7 @@
 %>
 
 <%
-  terminal_class = "bg-term-bg px-panel m-1 w-full text-left [--px-drop:var(--color-px-shadow)]"
-  terminal_bar_class = "bg-term-bar flex items-center justify-between gap-3 py-2 pr-2 pl-4 shadow-[0_4px_0_0_var(--color-line)]"
+  terminal_class = "bg-term-bg px-panel m-1 w-full text-left"
   # hire_from_agent_controller.js flashes these peach -> green on copy, so both keep bg-ctp-peach
   copy_button_class = "bg-ctp-peach text-on-accent px-raised-sm press min-h-9 shrink-0 cursor-pointer px-3.5 font-pixel text-sm"
   tool_names = Api::McpController::TOOLS.map(&:tool_name)
@@ -39,9 +38,7 @@
   </p>
 
   <div class="<%= terminal_class %> mb-10">
-    <div class="<%= terminal_bar_class %>">
-      <span class="text-term-text min-w-0 truncate font-mono text-[13px] font-bold">MY_MCP_ENDPOINT.md</span>
-
+    <%= render "shared/terminal_bar", title: "MY_MCP_ENDPOINT.md", actions: capture { %>
       <button
         type="button"
         title="<%= t("pages.hire_from_agent.copy_endpoint_title") %>"
@@ -49,7 +46,7 @@
         data-hire-from-agent-content-param="<%= SeoConfig::MCP_ENDPOINT %>"
         class="<%= copy_button_class %>"
       ><%= t("pages.hire_from_agent.copy") %></button>
-    </div>
+    <% } %>
 
     <pre class="text-term-green w-full overflow-x-auto px-5 pt-6 pb-5 font-mono text-[15px] leading-[1.8] font-bold"><code><%= SeoConfig::MCP_ENDPOINT %> <span class="text-ctp-subtext1"><%= t("pages.hire_from_agent.no_auth_note") %></span>
 <span class="text-ctp-subtext1"><%= t("pages.hire_from_agent.watch_telemetry_note_html", url: "#{SeoConfig::SITE_URL}/#{I18n.locale}/telemetry") %></span></code></pre>
@@ -93,10 +90,7 @@
 
         <%# The same JSON-RPC body as to_json would give, pretty-printed and colored like the terminals above %>
         <div class="bg-term-bg px-frame-sm mt-2 [--px-line:var(--color-line)]">
-          <div class="bg-term-bar flex items-center gap-2.5 px-4 py-2 font-mono text-[13px] font-bold shadow-[0_2px_0_0_var(--color-line)]">
-            <span class="text-term-yellow">POST</span>
-            <span class="text-term-text min-w-0 truncate">/api/mcp</span>
-          </div>
+          <%= render "shared/terminal_bar", title: "/api/mcp", verb: "POST", size: :sm %>
           <pre class="text-ctp-subtext1 overflow-x-auto px-4 pt-4 pb-3.5 font-mono text-[13px] leading-[1.7]"><code>{
   <span class="text-term-blue">"method"</span>: <span class="text-term-green">"tools/call"</span>,
   <span class="text-term-blue">"params"</span>: {
@@ -113,9 +107,7 @@
   </p>
 
   <div class="<%= terminal_class %>">
-    <div class="<%= terminal_bar_class %>">
-      <span class="text-term-text min-w-0 truncate font-mono text-[13px] font-bold">AGENTS.md</span>
-
+    <%= render "shared/terminal_bar", title: "AGENTS.md", actions: capture { %>
       <button
         type="button"
         title="<%= t("pages.hire_from_agent.copy_agents_md_title") %>"
@@ -123,7 +115,7 @@
         data-hire-from-agent-content-param="<%= agents_md_preview %>"
         class="<%= copy_button_class %>"
       ><%= t("pages.hire_from_agent.copy") %></button>
-    </div>
+    <% } %>
 
     <pre class="text-term-green w-full overflow-x-auto p-5 font-mono text-[13px] leading-relaxed font-bold"><code><span class="text-ctp-subtext1"><%= agents_md_preview.lines.first.chomp %></span>
 <%= agents_md_preview.lines.drop(1).join %></code></pre>
