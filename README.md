@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://victorfiamon.com.br/en">
-    <img src="docs/images/logo.png" alt="VF logo" width="112" height="112">
+    <img src="public/icon-frappe.svg" alt="VF logo" width="112" height="112">
   </a>
 </p>
 
