@@ -1,10 +1,10 @@
 <section id="job-match" class="w-full max-w-[1080px] py-14">
-  <div class="bg-ctp-lavender text-on-accent px-raised selection:bg-ctp-crust selection:text-ctp-text m-1 p-[clamp(20px,4vw,48px)] [--px-step:6px]">
-    <%= render "shared/section_heading", prompt: t("pages.job_match.prompt"), heading: t("pages.job_match.heading"), prompt_class: "bg-ctp-base text-ctp-text", heading_class: "text-on-accent", counter: "03/04", counter_class: "text-on-accent" %>
+  <div class="bg-ctp-mantle text-ctp-text px-panel m-1 p-[clamp(20px,4vw,48px)]">
+    <%= render "shared/section_heading", prompt: t("pages.job_match.prompt"), heading: t("pages.job_match.heading"), prompt_class: "bg-ctp-lavender text-on-accent", counter: "03/04" %>
 
-    <% rag_link = link_to("RAG", "https://en.wikipedia.org/wiki/Retrieval-augmented_generation", target: "_blank", rel: "noreferrer", title: t("pages.job_match.rag_link_title"), class: "link-px [--link-color:var(--color-on-accent)] [--link-accent:var(--color-on-accent)]") %>
+    <% rag_link = link_to("RAG", "https://en.wikipedia.org/wiki/Retrieval-augmented_generation", target: "_blank", rel: "noreferrer", title: t("pages.job_match.rag_link_title"), class: "link-px [--link-accent:var(--color-ctp-lavender)]") %>
 
-    <p class="mb-7 text-lg leading-[1.65] font-medium text-pretty hyphens-auto min-[640px]:text-justify">
+    <p class="text-ctp-subtext1 mb-7 text-lg leading-[1.65] text-pretty hyphens-auto min-[640px]:text-justify">
       <%= t("pages.job_match.intro_html", rag_link: rag_link) %>
     </p>
 
@@ -22,7 +22,7 @@
 
         <%= form.text_area :job_description, id: "job_description", rows: 7, required: true,
           maxlength: MatchJobUseCase::MAX_LENGTH, placeholder: t("pages.job_match.placeholder"),
-          class: "bg-ctp-base text-ctp-text px-field m-0.5 w-full resize-y p-4 text-base leading-relaxed [--px-line:var(--color-ink)] [--field-accent:var(--color-ink)]",
+          class: "bg-ctp-crust text-ctp-text px-field m-0.5 w-full resize-y p-4 text-base leading-relaxed [--field-accent:var(--color-ctp-lavender)]",
           data: { job_match_target: "input" } %>
 
         <p class="bg-ctp-base text-ctp-red px-frame-sm m-0.5 hidden w-fit px-2.5 py-1 text-sm font-bold" data-job-match-target="fieldError"></p>
@@ -32,12 +32,12 @@
         <%= form.submit t("pages.job_match.submit"),
           title: t("pages.job_match.submit_title"),
           data: { job_match_target: "submit" },
-          class: "bg-ctp-base text-ctp-text px-raised press min-h-[54px] cursor-pointer px-7 font-pixel text-lg font-semibold disabled:cursor-not-allowed disabled:opacity-60 max-[531px]:w-full" %>
+          class: "bg-ctp-lavender text-on-accent px-raised press min-h-[54px] cursor-pointer px-7 font-pixel text-lg font-semibold disabled:cursor-not-allowed disabled:opacity-60 max-[531px]:w-full" %>
 
         <p class="bg-ctp-base text-ctp-red px-frame-sm hidden px-3 py-2 text-sm font-bold" data-job-match-target="banner"></p>
       </div>
 
-      <div class="bg-term-bg px-dialog relative m-1 mt-5 hidden px-[26px] pt-7 pb-8 [--px-line:var(--color-ink)]" data-job-match-target="result" aria-live="polite">
+      <div class="bg-term-bg px-dialog relative m-1 mt-5 hidden px-[26px] pt-7 pb-8" data-job-match-target="result" aria-live="polite">
         <span class="bg-ctp-yellow text-on-accent px-raised-sm absolute -top-[18px] left-[18px] px-2.5 py-[3px] font-mono text-[13px] font-bold">match_job</span>
         <div class="text-term-text text-[17px] leading-[1.7] whitespace-pre-line" data-job-match-target="summary"></div>
         <span aria-hidden="true" class="text-ctp-yellow animate-blink absolute right-[18px] bottom-3 block h-2 w-3.5"><%= svg_icon(:caret_down) %></span>

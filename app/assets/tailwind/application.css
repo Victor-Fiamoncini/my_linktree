@@ -135,8 +135,8 @@ html {
    notched out, and a two-part offset draws a stepped drop shadow. Shadows take no layout space,
    so leave at least 8px (m-2 / p-2 on the parent) around anything framed, or it gets clipped.
    Override per element: --px-line (outline), --px-ink (filled blocks), --px-drop (shadow color),
-   --px-step (shadow size, not px-panel). Every Window (px-panel) shares one finish: only `press`
-   touches it, setting --px-drop to transparent while held. */
+   --px-step (shadow size). Not px-dialog, and px-panel only via `press`: every Window shares one finish;
+   `press` sets --px-drop to transparent while held. */
 @utility px-frame {
   --px-l: var(--px-line, var(--color-line));
   box-shadow: 0 -4px 0 0 var(--px-l), 0 4px 0 0 var(--px-l), -4px 0 0 0 var(--px-l), 4px 0 0 0 var(--px-l);
@@ -175,9 +175,9 @@ html {
     2px 4px 0 0 var(--px-d), 4px 2px 0 0 var(--px-d);
 }
 
-/* The JRPG text box: a bright outer line around a darker inner one */
+/* The JRPG Dialog box: one fixed outline around a darker inner line, flat (no drop shadow) */
 @utility px-dialog {
-  --px-l: var(--px-line, var(--color-ctp-text));
+  --px-l: var(--color-line);
   box-shadow:
     0 -4px 0 0 var(--px-l), 0 4px 0 0 var(--px-l), -4px 0 0 0 var(--px-l), 4px 0 0 0 var(--px-l),
     inset 0 0 0 4px var(--color-ctp-surface0);

@@ -242,7 +242,7 @@ config/
   `font-sans` (Atkinson Hyperlegible Next). Borders are the `px-*` utilities in
   `app/assets/tailwind/application.css` — a box-shadow in four directions draws a border with notched
   corners, plus a stepped drop shadow — tuned per element via `--px-line`/`--px-ink`/`--px-drop`/
-  `--px-step`, except `px-panel` (a **Window**), whose finish is fixed. Shadows take no layout space, so framed elements need ~8px of room (`m-1`/`p-1` on
+  `--px-step`, except `px-panel` (a **Window**) and `px-dialog` (a **Dialog box**), whose finishes are fixed. Shadows take no layout space, so framed elements need ~8px of room (`m-1`/`p-1` on
   the parent) or `overflow` clips them. Nothing rotates, motion moves in `steps()`, and the blink
   cursor stops under `prefers-reduced-motion`. Sprites are `svg_icon` entries drawn on a tiny grid
   with `shape-rendering="crispEdges"`. The theme is server-rendered
@@ -256,7 +256,7 @@ config/
   The experience map and the MCP tool menu are WAI-ARIA
   tablists sharing `tabs_controller.js`, styled off `aria-selected`. Every panel is a **Window**
   (`px-panel`, one fixed finish); code panels are **Terminal windows** whose title bar is
-  `shared/_terminal_bar` (see `GLOSSARY.md`).
+  `shared/_terminal_bar`; quotes and generated text sit in a flat **Dialog box** (see `GLOSSARY.md`).
 - **Edge WAF (Cloudflare)**: production sits behind Cloudflare with **Block AI bots** on site-wide,
   which would 403 agent traffic before it reaches this app. `/api/mcp` is exempted by a
   dashboard-only Custom Rule (Skip) that must have **both** "All managed rules" and "All Super Bot
