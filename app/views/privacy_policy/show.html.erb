@@ -13,11 +13,11 @@
     </p>
 
     <p class="text-ctp-subtext0 font-pixel text-[15px]">
-      <%= t("privacy_policy.last_updated_html", date: tag.time(l(PrivacyPolicy.last_updated, format: :long), datetime: PrivacyPolicy::VERSION)) %>
+      <%= t("privacy_policy.last_updated_html", date: tag.time(l(PrivacyPolicy.last_updated, format: t("privacy_policy.date_format")), datetime: PrivacyPolicy::VERSION)) %>
     </p>
   </section>
 
-  <section id="controller" class="w-full max-w-[1080px] pt-14">
+  <section id="responsible" class="w-full max-w-[1080px] pt-14">
     <div class="bg-ctp-mantle text-ctp-text px-panel m-1 p-[clamp(20px,4vw,48px)]">
       <%= render "shared/section_heading", prompt: t("privacy_policy.controller.prompt"), heading: t("privacy_policy.controller.heading"), prompt_class: "bg-ctp-teal text-on-accent" %>
 

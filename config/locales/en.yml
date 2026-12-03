@@ -160,6 +160,7 @@ en:
     heading: "Privacy Policy"
     intro: "This page explains who is responsible for the personal data this site handles and how you can exercise your rights over it, as Brazil's General Data Protection Law (LGPD, Law No. 13,709/2018) requires."
     last_updated_html: "Last updated: %{date}"
+    date_format: "%B %-d, %Y"
     controller:
       prompt: "$ whoami"
       heading: "Who's responsible"
@@ -177,7 +178,7 @@ en:
         - "Port your data to another service or product provider."
         - "Know which public and private parties your data is shared with."
         - "Complain to Brazil's National Data Protection Authority (ANPD)."
-      exercise_html: "To exercise any of these rights, email %{email}. You'll get an answer within 15 days."
+      exercise_html: "To exercise any of these rights, email %{email}."
 
   errors:
     not_found:

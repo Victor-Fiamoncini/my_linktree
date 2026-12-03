@@ -19,7 +19,10 @@ RSpec.describe "PrivacyPolicy", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include('<html lang="pt-BR"')
     expect(page.at("h1").text).to eq("Política de Privacidade")
+    expect(page.text).to include("Victor Fiamoncini")
     expect(page.text).to include("Seus direitos")
+    expect(page.css("#rights li").size).to eq(7)
+    expect(page.css("main a[href]").map { |link| link["href"] }).to include("mailto:victor.fiamoncini@gmail.com")
   end
 
   it "gives a plain mailto: link for privacy requests" do
@@ -42,10 +45,10 @@ RSpec.describe "PrivacyPolicy", type: :request do
     stub_const("PrivacyPolicy::VERSION", "2026-12-03")
 
     get "/en/privacy"
-    expect(page.text).to include("Last updated: December 03, 2026")
+    expect(page.text).to include("Last updated: December 3, 2026")
 
     get "/pt-BR/privacy"
-    expect(Nokogiri::HTML(response.body).text).to include("Última atualização: 03 de dezembro de 2026")
+    expect(Nokogiri::HTML(response.body).text).to include("Última atualização: 3 de dezembro de 2026")
   end
 
   describe "SEO tags" do

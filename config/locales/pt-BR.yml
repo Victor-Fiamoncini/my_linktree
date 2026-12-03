@@ -160,6 +160,7 @@ pt-BR:
     heading: "Política de Privacidade"
     intro: "Esta página explica quem é responsável pelos dados pessoais tratados neste site e como você pode exercer seus direitos sobre eles, como exige a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018)."
     last_updated_html: "Última atualização: %{date}"
+    date_format: "%-d de %B de %Y"
     controller:
       prompt: "$ whoami"
       heading: "Quem é o responsável"
@@ -177,7 +178,7 @@ pt-BR:
         - "Portabilidade dos seus dados a outro fornecedor de serviço ou produto."
         - "Informação sobre as entidades públicas e privadas com as quais seus dados são compartilhados."
         - "Peticionar à Autoridade Nacional de Proteção de Dados (ANPD)."
-      exercise_html: "Para exercer qualquer um desses direitos, envie um e-mail para %{email}. Você terá uma resposta em até 15 dias."
+      exercise_html: "Para exercer qualquer um desses direitos, envie um e-mail para %{email}."
 
   errors:
     not_found:

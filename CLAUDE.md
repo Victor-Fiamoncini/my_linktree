@@ -212,7 +212,7 @@ config/
   **Windows** like the home page. It names `SeoConfig::AUTHOR_NAME` as data controller, links
   `PrivacyPolicy::CONTACT_EMAIL` as a plain `mailto:` and lists the seven LGPD Art. 18 rights; all
   copy is in the locale files under `privacy_policy.*`. `PrivacyPolicy::VERSION`, an ISO date, is
-  the one **policy version**: the page's "Last updated" (`l(..., format: :long)`), the sitemap's
+  the one **policy version**: the page's "Last updated", the sitemap's
   `<lastmod>` for that page (other pages keep `SITE_LAST_MODIFIED`) and, once it lands, the
   Privacy notice's cookie value, so bump it whenever the policy's substance changes. The footer
   links it on every page, the 404 included. Canonical and hreflang come from the layout.
