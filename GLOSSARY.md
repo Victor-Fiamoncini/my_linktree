@@ -17,3 +17,13 @@ _Avoid_: Terminal, code block, console
 **Dialog box**:
 A flat JRPG-style text box with a double outline, used for quotes and spoken or generated text; it is not a **Window**.
 _Avoid_: Quote box, text box, callout
+
+### Privacy
+
+**Privacy notice**:
+A short, dismissible **Dialog box** floating at the bottom of the viewport, shown until the visitor dismisses it, summarising what the site collects and linking to the **Privacy policy**. It informs; it never asks for consent.
+_Avoid_: Cookie banner, cookie modal, consent banner, cookie popup
+
+**Privacy policy**:
+The page listing every kind of personal data the site handles, why, on what legal basis, who receives it, where, and for how long.
+_Avoid_: Privacy page, terms, cookie policy
