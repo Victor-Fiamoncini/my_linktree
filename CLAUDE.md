@@ -29,7 +29,7 @@ After any change under `app/`, `lib/`, `config/` or `spec/`, invoke the **`valid
 (`.claude/skills/validate/SKILL.md`) before reporting the work as done — it runs the specs,
 RuboCop and Brakeman as a set, and knows this repo's two recurring false alarms (the Postgres
 container being down, and leftover rows in the test database). Escalate to `bin/ci` before a
-commit or push.
+commit; the pre-push hook (`.githooks/pre-push`, via `bin/setup`) runs it again before a push.
 
 `config/ci.rb` is the source of truth for what "green" means. Anything added there belongs in the
 skill's fast path too, so the local loop and CI can't drift apart.

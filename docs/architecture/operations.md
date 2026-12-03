@@ -20,7 +20,8 @@ Cloudflare, Sentry, Better Stack and the `Rails.event` catalogue.
   API, so no app code names Logtail; the comments in `config/environments/production.rb`,
   `config/initializers/logtail.rb` and `event_reporter.rb` cover how each environment is wired.
   `ApplicationController#set_event_context` attaches `request_id`/`ip`/`path`/`user_agent` to every
-  event in a request. PII never goes in a payload raw — `LogRedaction.contact` redacts it, and its
+  event in a request. PII never goes in a `Rails.event` payload raw — `LogRedaction.contact` redacts it
+  (Sentry is a different matter, see **Providers and personal data**), and its
   key names are load-bearing (see the comment in `app/events/log_redaction.rb`).
 
   The events: `mcp.request`/`mcp.exception` (`config/initializers/mcp.rb`, covering all five
@@ -38,3 +39,18 @@ Cloudflare, Sentry, Better Stack and the `Rails.event` catalogue.
 
   Filter-parameter gotcha: any payload key containing `token` is `[FILTERED]`, hence
   `llm_input`/`llm_output` rather than `input_tokens`.
+
+- **Providers and personal data**: the Privacy policy's providers and retention text
+  (`privacy_policy.*` in the locale files) states these facts, so a change here means a change
+  there, and a `PrivacyPolicy::VERSION` bump.
+  - **Cloudflare**: the edge for every request; sets `__cf_bm` (30 min) for bot management.
+  - **Better Stack**: request logs and `Rails.event`s, ingested in **us-west-2**; free plan,
+    **3-day** retention.
+  - **Sentry**: error reports, **US** ingest (`ingest.us.sentry.io`); free plan, **30-day**
+    retention. `send_default_pii = true` (`config/initializers/sentry.rb`), so a report carries the
+    request's IP, headers, cookies and body, raw: `filter_parameters` and `LogRedaction` don't
+    reach it.
+  - **OpenAI**: job-match text goes to `/v1/responses` and the embeddings endpoint, **US**.
+    `OpenaiClient` doesn't send `store: false`, so OpenAI keeps the response for **30 days**.
+  - **Resend**: contact, hire and meeting emails, **US**.
+  - **Google Search Console**: verified outside the page; nothing runs on the site.

@@ -7,6 +7,7 @@
 #   bin/screenshot /pt-BR/privacy 320x640
 #   bin/screenshot /en 1280x800 --full --scale 0.5      # whole page, half size
 #   bin/screenshot /en 320x640 --cookie privacy_notice=2026-12-03
+#   bin/screenshot /en/privacy 1280x800 --selector "#data"  # one element, wherever it sits
 #
 # The Read hook (rtk) blocks files over a few hundred "lines", and for a PNG those are its newline
 # bytes. So the image is shrunk, from --scale (default 1) down, until it holds at most
@@ -18,14 +19,16 @@ MIN_SCALE = 0.2
 
 options = { size: "1280x800", full: false, scale: 1.0, cookies: {} }
 parser = OptionParser.new do |opts|
-  opts.banner = "usage: bin/screenshot PATH [WIDTHxHEIGHT] [--out FILE] [--full] [--scale N] [--cookie NAME=VALUE]..."
+  opts.banner = "usage: bin/screenshot PATH [WIDTHxHEIGHT] [--out FILE] [--full | --selector CSS] [--scale N] [--cookie NAME=VALUE]..."
   opts.on("--out FILE") { |file| options[:out] = file }
   opts.on("--full", "the whole page, not just the viewport") { options[:full] = true }
+  opts.on("--selector CSS", "just the first element matching CSS, even below the fold") { |css| options[:selector] = css }
   opts.on("--scale N", Float) { |scale| options[:scale] = scale }
   opts.on("--cookie NAME=VALUE") { |pair| options[:cookies].store(*pair.split("=", 2)) }
 end
 path, size = parser.parse(ARGV)
 abort parser.banner unless path&.start_with?("/")
+abort "--full and --selector are exclusive" if options[:full] && options[:selector]
 options[:size] = size if size
 width, height = options[:size].split("x").map { |dimension| Integer(dimension) }
 
@@ -48,13 +51,19 @@ if options[:cookies].any?
   options[:cookies].each { |name, value| session.driver.browser.cookies.set(name:, value:, domain: host) }
 end
 session.visit(path)
+if options[:selector]
+  abort "no element matches #{options[:selector]}" unless session.has_css?(options[:selector], wait: 2)
+  # Sections below the fold stay hidden until scrolled into view (entrance animations), and Ferrum
+  # clips a selector shot to the viewport: so the window grows to the whole page first.
+  session.current_window.resize_to(width, session.evaluate_script("document.documentElement.scrollHeight"))
+end
 sleep 0.5 # let entrance animations settle
 
 out = options[:out] || "tmp/screenshots/#{path.delete_prefix('/').tr('/', '-').presence || 'root'}-#{width}x#{height}.png"
 FileUtils.mkdir_p(File.dirname(out))
 scale = options[:scale]
 loop do
-  session.driver.browser.screenshot(path: out, full: options[:full], scale:)
+  session.driver.browser.screenshot(path: out, full: options[:full], selector: options[:selector], scale:)
   break if File.binread(out).count("\n") <= READABLE_LINES || scale <= MIN_SCALE
 
   scale = [ (scale * 0.8).round(2), MIN_SCALE ].max

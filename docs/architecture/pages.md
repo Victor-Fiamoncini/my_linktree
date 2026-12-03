@@ -22,7 +22,8 @@ Locale routing, the Privacy policy, and the 404 page.
   (LGPD Art. 33) iterate `PrivacyPolicy::DATA_ITEMS` (key → legal basis) and
   `PrivacyPolicy::PROVIDERS`, so adding a row means a key there plus its text in both locales.
   The booking row's retention is interpolated from `PurgeExpiredBookingsJob::RETENTION_PERIOD`
-  (`PrivacyPolicy.booking_retention_days`), never typed. Both render through `privacy_policy/_table`: a
+  (`PrivacyPolicy.booking_retention_days`), never typed. Provider regions, retention and what each
+  receives come from `operations.md`'s **Providers and personal data**: keep the two in step. Both render through `privacy_policy/_table`: a
   real `<table>` from 768px up, labelled cards below it. `PrivacyPolicy::VERSION`, an ISO date, is
   the one **policy version**: the page's "Last updated", the sitemap's
   `<lastmod>` for that page (other pages keep `SITE_LAST_MODIFIED`) and the Privacy notice's

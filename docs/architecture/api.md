@@ -45,3 +45,8 @@ The `Api::` hierarchy and rate limits. Read before adding or changing any JSON e
   `BOOKING_DAILY_LIMIT` (10/day, `name: "schedule_meeting_global"`) whose `with:` emits
   `mcp.meeting.budget_exhausted`. Draining it blocks genuine bookings until tomorrow, which is
   why that event is error-level.
+
+- **Personal data**: a new endpoint, field or tool argument that takes a person's data needs a
+  row in `PrivacyPolicy::DATA_ITEMS` and its text in both locales (`docs/architecture/pages.md`),
+  and any new provider it reaches needs a `PrivacyPolicy::PROVIDERS` entry and a line in
+  `operations.md`'s **Providers and personal data**.

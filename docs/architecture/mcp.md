@@ -20,3 +20,8 @@ How `/api/mcp` builds its server, proxies the transport, and how tools are shape
   `ArgumentError` goes to the subclass's `rejected` hook: `match_job` and `schedule_meeting`
   override it to emit their `.rejected` event and answer `error: true` at HTTP 200; the default
   re-raises, so a bug elsewhere still reaches `mcp.exception`.
+
+- **Personal data**: a new endpoint, field or tool argument that takes a person's data needs a
+  row in `PrivacyPolicy::DATA_ITEMS` and its text in both locales (`docs/architecture/pages.md`),
+  and any new provider it reaches needs a `PrivacyPolicy::PROVIDERS` entry and a line in
+  `operations.md`'s **Providers and personal data**.
