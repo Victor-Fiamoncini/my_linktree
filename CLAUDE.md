@@ -13,7 +13,7 @@ bin/rubocop                     # Lint (rubocop-rails-omakase)
 bin/rails db:migrate            # Run pending migrations
 bin/rails db:create db:migrate  # First-time setup, after `docker compose up -d`
 bin/rails knowledge:ingest      # (Re)embed the RAG corpus — needs real `rag.*` credentials
-bin/screenshot /en 320x640      # Look at a page at a viewport (--full, --scale 0.5, --cookie k=v)
+bin/screenshot /en 320x640      # Look at a page at a viewport; auto-shrinks to pass the Read hook
 ```
 
 Rails 8.1; Ruby version in `.ruby-version`. Postgres 16 with the pgvector extension is required

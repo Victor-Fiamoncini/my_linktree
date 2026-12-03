@@ -8,8 +8,13 @@
 #   bin/screenshot /en 1280x800 --full --scale 0.5      # whole page, half size
 #   bin/screenshot /en 320x640 --cookie privacy_notice=2026-12-03
 #
-# --scale shrinks the image; large PNGs are slow to read back into an agent's context.
+# The Read hook (rtk) blocks files over a few hundred "lines", and for a PNG those are its newline
+# bytes. So the image is shrunk, from --scale (default 1) down, until it holds at most
+# READABLE_LINES of them; the scale it settled on is printed after the path.
 require "optparse"
+
+READABLE_LINES = 200 # 207 has been read fine, 480 was blocked
+MIN_SCALE = 0.2
 
 options = { size: "1280x800", full: false, scale: 1.0, cookies: {} }
 parser = OptionParser.new do |opts|
@@ -47,5 +52,13 @@ sleep 0.5 # let entrance animations settle
 
 out = options[:out] || "tmp/screenshots/#{path.delete_prefix('/').tr('/', '-').presence || 'root'}-#{width}x#{height}.png"
 FileUtils.mkdir_p(File.dirname(out))
-session.driver.browser.screenshot(path: out, full: options[:full], scale: options[:scale])
-puts File.expand_path(out)
+scale = options[:scale]
+loop do
+  session.driver.browser.screenshot(path: out, full: options[:full], scale:)
+  break if File.binread(out).count("\n") <= READABLE_LINES || scale <= MIN_SCALE
+
+  scale = [ (scale * 0.8).round(2), MIN_SCALE ].max
+end
+lines = File.binread(out).count("\n")
+puts "#{File.expand_path(out)} (scale #{scale})"
+warn "still #{lines} lines at the minimum scale; try a smaller viewport or drop --full" if lines > READABLE_LINES
