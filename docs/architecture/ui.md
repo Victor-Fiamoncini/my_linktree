@@ -22,3 +22,10 @@ The pixel-art Catppuccin frame: borders, fonts, theme cookie, mobile breakpoints
   tablists sharing `tabs_controller.js`, styled off `aria-selected`. Every panel is a **Window**
   (`px-panel`, one fixed finish); code panels are **Terminal windows** whose title bar is
   `shared/_terminal_bar`; quotes, generated text and the Privacy notice sit in a flat **Dialog box** (see `GLOSSARY.md`).
+
+- **Turbo page cache**: Turbo Drive is on (`turbo-rails` via importmap), so Back restores a
+  snapshot of the page as it was when the visitor left it, without asking the server. Anything
+  JavaScript removes or changes (a dismissed Privacy notice, an opened panel) comes back from that
+  snapshot unless the element is marked `data-turbo-temporary` (dropped before caching) or the change
+  is undone on `turbo:before-cache`. Server-decided visibility doesn't help here: a restore never
+  reaches the server.

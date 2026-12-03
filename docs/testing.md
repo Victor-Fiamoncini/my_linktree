@@ -10,9 +10,7 @@ There are **no view specs** and `config.infer_spec_type_from_file_location!` sta
 so a file under `spec/views/` wouldn't even get `type: :view` without saying so. Templates are
 covered through the layer that renders them: mailer views by `spec/mailers/*` (eyeball them at
 `/rails/mailers`, fed by `spec/mailers/previews/`), `sitemap.xml.erb`
-by `spec/requests/static_spec.rb`, the contact form, job matcher, telemetry feed, theme toggle,
-game banner modal and Privacy notice by `spec/system/*` (the notice's render rules by
-`spec/requests/privacy_notice_spec.rb`), and the
+by `spec/requests/static_spec.rb`, anything with client-side behaviour by `spec/system/*`, and the
 `<head>` SEO block by `spec/requests/pages_spec.rb` (JSON-LD, hreflang and canonical fail silently
 — a broken one looks fine on the page). The rest of `app/views/` is smoke-covered only: it renders
 during `get /en`, so a raise fails the suite, but nothing pins its content, since markup

@@ -1,0 +1,51 @@
+#!/usr/bin/env ruby
+# Screenshots a page of this app at a given viewport, the way the system specs see it: the test
+# environment, a fresh Tailwind build, headless Chrome through Cuprite. For eyeballing a layout,
+# not for asserting on it (that's spec/system/*).
+#
+#   bin/screenshot /en                                  # 1280x800 into tmp/screenshots/
+#   bin/screenshot /pt-BR/privacy 320x640
+#   bin/screenshot /en 1280x800 --full --scale 0.5      # whole page, half size
+#   bin/screenshot /en 320x640 --cookie privacy_notice=2026-12-03
+#
+# --scale shrinks the image; large PNGs are slow to read back into an agent's context.
+require "optparse"
+
+options = { size: "1280x800", full: false, scale: 1.0, cookies: {} }
+parser = OptionParser.new do |opts|
+  opts.banner = "usage: bin/screenshot PATH [WIDTHxHEIGHT] [--out FILE] [--full] [--scale N] [--cookie NAME=VALUE]..."
+  opts.on("--out FILE") { |file| options[:out] = file }
+  opts.on("--full", "the whole page, not just the viewport") { options[:full] = true }
+  opts.on("--scale N", Float) { |scale| options[:scale] = scale }
+  opts.on("--cookie NAME=VALUE") { |pair| options[:cookies].store(*pair.split("=", 2)) }
+end
+path, size = parser.parse(ARGV)
+abort parser.banner unless path&.start_with?("/")
+options[:size] = size if size
+width, height = options[:size].split("x").map { |dimension| Integer(dimension) }
+
+ENV["RAILS_ENV"] = "test"
+Dir.chdir(File.expand_path("..", __dir__))
+system("bin/rails", "tailwindcss:build", out: File::NULL, err: File::NULL, exception: true)
+
+require_relative "../config/environment"
+require "capybara/cuprite"
+
+Capybara.server = :puma, { Silent: true }
+Capybara.register_driver(:screenshot) do |app|
+  Capybara::Cuprite::Driver.new(app, window_size: [ width, height ], headless: true)
+end
+
+session = Capybara::Session.new(:screenshot, Rails.application)
+if options[:cookies].any?
+  session.visit("/up")
+  host = URI(session.current_url).host
+  options[:cookies].each { |name, value| session.driver.browser.cookies.set(name:, value:, domain: host) }
+end
+session.visit(path)
+sleep 0.5 # let entrance animations settle
+
+out = options[:out] || "tmp/screenshots/#{path.delete_prefix('/').tr('/', '-').presence || 'root'}-#{width}x#{height}.png"
+FileUtils.mkdir_p(File.dirname(out))
+session.driver.browser.screenshot(path: out, full: options[:full], scale: options[:scale])
+puts File.expand_path(out)

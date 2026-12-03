@@ -24,6 +24,25 @@ jobs:
       - name: Scan for known security vulnerabilities in gems used
         run: bin/bundler-audit
       
+  commits:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+
+      - name: Check generator notes in commit messages
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bin/check-generator-note --range "origin/$BASE_REF..$HEAD_SHA"
+
   scan_js:
     runs-on: ubuntu-24.04
 
@@ -77,11 +96,6 @@ jobs:
 
       - name: Prepare the test database
         run: bin/rails db:test:prepare
-
-      # app/assets/builds/ is gitignored, so a fresh checkout has no CSS and the
-      # Cuprite system specs would fail against an unstyled page.
-      - name: Build Tailwind CSS
-        run: bin/rails tailwindcss:build
 
       - name: Run the RSpec suite
         run: bundle exec rspec

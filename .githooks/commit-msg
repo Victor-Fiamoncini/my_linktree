@@ -1,0 +1,3 @@
+#!/bin/sh
+# Installed by bin/setup (git config core.hooksPath .githooks).
+exec bin/check-generator-note --commit-msg "$1"

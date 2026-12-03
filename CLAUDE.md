@@ -13,6 +13,7 @@ bin/rubocop                     # Lint (rubocop-rails-omakase)
 bin/rails db:migrate            # Run pending migrations
 bin/rails db:create db:migrate  # First-time setup, after `docker compose up -d`
 bin/rails knowledge:ingest      # (Re)embed the RAG corpus — needs real `rag.*` credentials
+bin/screenshot /en 320x640      # Look at a page at a viewport (--full, --scale 0.5, --cookie k=v)
 ```
 
 Rails 8.1; Ruby version in `.ruby-version`. Postgres 16 with the pgvector extension is required
@@ -33,11 +34,10 @@ commit or push.
 `config/ci.rb` is the source of truth for what "green" means. Anything added there belongs in the
 skill's fast path too, so the local loop and CI can't drift apart.
 
-Always scaffold new Rails components (migrations, models, controllers, mailers, jobs, etc.) with
-the Rails CLI generators (`bin/rails generate migration ...`, `bin/rails generate model ...`)
-rather than hand-writing the file — they keep migration timestamps, naming conventions and file
-layout consistent. Edit the generated file afterward for the specifics this app needs, and name
-the generator command in the commit body: the diff alone can't show a reviewer it was used.
+Scaffold new Rails components (migrations, models, controllers, helpers, mailers, jobs, Stimulus
+controllers) with `bin/rails generate`, then edit the result: generators keep timestamps, naming
+and layout consistent. A commit adding one needs a `Generated with: bin/rails generate ...` line in
+its body; `bin/check-generator-note` enforces it (commit-msg hook via `bin/setup`, and CI).
 
 ## Credentials
 
@@ -120,7 +120,7 @@ Read the matching note before changing its area; each records decisions the code
 - `docs/architecture/pages.md` — locale routing and the bare-`/` redirect, the Privacy policy and its policy version, the Privacy notice, the 404 page.
 - `docs/architecture/agent-surface.md` — `/AGENTS.md`, `/llms.txt`, `config/agents.yml` (a literal `%` raises).
 - `docs/architecture/rag.md` — the job-fit matcher, its corpus and `knowledge:ingest`.
-- `docs/architecture/ui.md` — styling: `px-*` borders, fonts, theme cookie, favicon, breakpoints, Windows and Dialog boxes.
+- `docs/architecture/ui.md` — styling: `px-*` borders, fonts, theme cookie, favicon, breakpoints, Windows and Dialog boxes; any JS that removes or changes an element (Turbo page cache).
 - `docs/architecture/operations.md` — Cloudflare WAF, Sentry, Better Stack, and every `Rails.event` name.
 
 ## Testing

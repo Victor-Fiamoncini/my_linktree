@@ -1,0 +1,61 @@
+#!/usr/bin/env ruby
+# Enforces CLAUDE.md's generator rule: a commit that adds a file a Rails generator owns names the
+# command in its body, as a "Generated with: bin/rails generate ..." line. For a file no generator
+# fits (a plain Ruby model, say), write "Generated with: none, <why>" instead.
+#
+#   bin/check-generator-note --commit-msg MSG_FILE   # .githooks/commit-msg: the staged additions
+#   bin/check-generator-note --range BASE..HEAD      # CI and bin/ci: every commit in the range
+#
+# The range check starts at the commit that added this script; older commits predate the check.
+require "open3"
+
+GENERATED = %r{
+  \A(?:
+    app/(?:models|controllers|helpers|jobs|mailers|channels)/(?!concerns/) |
+    app/javascript/controllers/(?!index\.js\z|application\.js\z) |
+    db/migrate/
+  )
+}x
+NOTE = /^Generated with:/
+
+def git(*args)
+  output, status = Open3.capture2("git", *args)
+  abort "git #{args.join(' ')} failed" unless status.success?
+  output
+end
+
+def generated(paths)
+  paths.lines(chomp: true).grep(GENERATED)
+end
+
+def offense(label, files)
+  "#{label} adds generator-owned files without a \"Generated with:\" line:\n" +
+    files.map { |file| "  #{file}" }.join("\n")
+end
+
+mode, argument = ARGV
+offenses =
+  case mode
+  when "--commit-msg"
+    message = File.read(argument).lines.reject { |line| line.start_with?("#") }.join
+    files = generated(git("diff", "--cached", "--name-only", "--diff-filter=A"))
+    files.any? && !message.match?(NOTE) ? [ offense("This commit", files) ] : []
+  when "--range"
+    baseline = git("log", "--diff-filter=A", "--format=%H", "--reverse", "--", __FILE__).lines.first&.chomp
+    git("rev-list", "--no-merges", argument).lines(chomp: true).filter_map do |sha|
+      next if baseline.nil? || !system("git", "merge-base", "--is-ancestor", baseline, sha)
+
+      files = generated(git("diff-tree", "--no-commit-id", "--name-only", "--diff-filter=A", "-r", "--root", sha))
+      next if files.empty? || git("log", "-1", "--format=%B", sha).match?(NOTE)
+
+      offense("Commit #{sha[0, 7]}", files)
+    end
+  else
+    abort "usage: bin/check-generator-note --commit-msg MSG_FILE | --range BASE..HEAD"
+  end
+
+if offenses.any?
+  warn offenses.join("\n\n")
+  warn "\nName the bin/rails generate command(s) in the body (see CLAUDE.md)."
+  exit 1
+end
