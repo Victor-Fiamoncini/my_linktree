@@ -21,4 +21,4 @@ The pixel-art Catppuccin frame: borders, fonts, theme cookie, mobile breakpoints
   The experience map and the MCP tool menu are WAI-ARIA
   tablists sharing `tabs_controller.js`, styled off `aria-selected`. Every panel is a **Window**
   (`px-panel`, one fixed finish); code panels are **Terminal windows** whose title bar is
-  `shared/_terminal_bar`; quotes and generated text sit in a flat **Dialog box** (see `GLOSSARY.md`).
+  `shared/_terminal_bar`; quotes, generated text and the Privacy notice sit in a flat **Dialog box** (see `GLOSSARY.md`).

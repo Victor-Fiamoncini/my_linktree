@@ -36,6 +36,11 @@ en:
       back_to_top_title: "Scroll back to the top of the page"
       privacy_policy: "privacy"
       privacy_policy_title: "Read the Privacy Policy"
+    privacy_notice:
+      heading: "Privacy"
+      body: "This site uses only essential cookies, for security and to remember your theme. It keeps standard server logs and has no analytics, ads or tracking."
+      dismiss: "Got it"
+      policy_link: "Privacy Policy"
     game_banner:
       title: "See details and download Ashen Vault, my game"
       pitch: "My PS1-style dungeon crawler RPG is out."

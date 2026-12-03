@@ -20,9 +20,22 @@ Locale routing, the Privacy policy, and the 404 page.
   `PrivacyPolicy::CONTACT_EMAIL` as a plain `mailto:` and lists the seven LGPD Art. 18 rights; all
   copy is in the locale files under `privacy_policy.*`. `PrivacyPolicy::VERSION`, an ISO date, is
   the one **policy version**: the page's "Last updated", the sitemap's
-  `<lastmod>` for that page (other pages keep `SITE_LAST_MODIFIED`) and, once it lands, the
-  Privacy notice's cookie value, so bump it whenever the policy's substance changes. The footer
+  `<lastmod>` for that page (other pages keep `SITE_LAST_MODIFIED`) and the Privacy notice's
+  cookie value, so bump it whenever the policy's substance changes. The footer
   links it on every page, the 404 included. Canonical and hreflang come from the layout.
+
+- **Privacy notice** (ADR 0001): `shared/_privacy_notice`, rendered at the end of `<body>` in the
+  main layout when `PrivacyNoticeHelper#show_privacy_notice?` says so: the `privacy_notice` cookie
+  is missing or holds anything but `PrivacyPolicy::VERSION`, and the page isn't the Privacy policy
+  itself. Deciding on the server means a returning visitor never sees it flash, and the 404 page
+  gets it too since it uses the same layout. **Got it** runs `privacy_notice_controller.js`, which
+  writes the cookie like the theme cookie (path `/`, one year, `samesite=lax`) and removes the
+  element; there's deliberately no no-JS fallback. `data-turbo-temporary` keeps it out of Turbo's
+  page cache, so pressing Back after dismissing can't bring a cached copy back. It informs and never asks: no Reject, no consent
+  state. It's a labelled `role="region"`, never `role="dialog"`/`aria-modal`: no focus trap, no
+  backdrop. It's `sticky bottom-*`, not `fixed`, so it floats while scrolling yet takes its own room
+  below the footer, and nothing stays covered for good. It counts as a third Dialog box on the home
+  page (`spec/requests/windows_spec.rb`).
 
 - **404 page**: `config.exceptions_app` routes *only* 404s to `ErrorsController#not_found`; every
   other status still falls back to `public/*.html`, as does a 404 page that raises (reported via

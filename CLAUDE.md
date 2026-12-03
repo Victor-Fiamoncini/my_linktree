@@ -86,7 +86,10 @@ app/
   events/                       # everything that exists to serve Rails.event (incl. JobMatchEvents)
   mcp_tools/                    # ApplicationTool (abstract) + get_resume, list_services,
                                 # check_availability, schedule_meeting, match_job
-  javascript/controllers/       # Stimulus
+  helpers/
+    privacy_notice_helper.rb    # show_privacy_notice?: the server decides, so it never flashes
+                                # (one of several; the rest are ThemeHelper, SeoHelper, ...)
+  javascript/controllers/       # Stimulus (privacy_notice_controller.js sets the dismissal cookie)
   views/                        # layouts/, pages/ (home + partials), telemetry_page/,
                                 # privacy_policy/, errors/, static/, shared/
 lib/                            # static, request-independent site facts and the text built from
@@ -114,7 +117,7 @@ Read the matching note before changing its area; each records decisions the code
 - `docs/architecture/app-structure.md` — use cases, `ArgumentError`/`ValidationError` handling, Zeitwerk namespacing.
 - `docs/architecture/api.md` — any `Api::` endpoint: picking `PublicController` vs `FormController`, `render_error`, rate limits (declaration order is load-bearing).
 - `docs/architecture/mcp.md` — `Api::McpController`, the transport, `ApplicationTool` and why tools skip `required:`.
-- `docs/architecture/pages.md` — locale routing and the bare-`/` redirect, the Privacy policy and its policy version, the 404 page.
+- `docs/architecture/pages.md` — locale routing and the bare-`/` redirect, the Privacy policy and its policy version, the Privacy notice, the 404 page.
 - `docs/architecture/agent-surface.md` — `/AGENTS.md`, `/llms.txt`, `config/agents.yml` (a literal `%` raises).
 - `docs/architecture/rag.md` — the job-fit matcher, its corpus and `knowledge:ingest`.
 - `docs/architecture/ui.md` — styling: `px-*` borders, fonts, theme cookie, favicon, breakpoints, Windows and Dialog boxes.

@@ -35,7 +35,8 @@ RSpec.describe "Windows", type: :request do
     it "gives every Dialog box the same outline, with no per-box line color" do
       dialogs = page.css(".px-dialog")
 
-      expect(dialogs.size).to eq(2)
+      # The pull quote, the job match result and the Privacy notice
+      expect(dialogs.size).to eq(3)
       expect(dialogs.map { |dialog| dialog["class"] }).to all(satisfy { |classes| !classes.include?("--px-line") })
     end
   end
