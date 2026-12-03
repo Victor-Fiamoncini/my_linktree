@@ -31,5 +31,7 @@ Cloudflare, Sentry, Better Stack and the `Rails.event` catalogue.
   `contact.message.sent`/`.rejected`/`contact.rate_limited`/`contact.csrf_rejected`/`contact.error`,
   `job_match.completed`/`.rejected` (`JobMatchEvents.completed`, called by `Api::JobMatchesController` and
   `MatchJobTool` and told apart by `surface`) plus `job_match.rate_limited`/`.budget_exhausted`/`.csrf_rejected`/`.error`.
+  `booking.purged` (`PurgeExpiredBookingsJob`, daily) carries only the `deleted` count — no names
+  or emails, since the bookings it reports on are already gone.
   Filter-parameter gotcha: any payload key containing `token` is `[FILTERED]`, hence
   `llm_input`/`llm_output` rather than `input_tokens`.

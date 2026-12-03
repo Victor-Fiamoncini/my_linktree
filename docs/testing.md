@@ -42,4 +42,5 @@ that writes a row will break the specs asserting absolute `AgentConnection` coun
 ad-hoc runner use.
 
 Use `travel_to` (`ActiveSupport::Testing::TimeHelpers`, included globally) for anything touching
-`CheckAvailabilityUseCase` or `GetXpYearsUseCase` — both are date-sensitive.
+`CheckAvailabilityUseCase`, `GetXpYearsUseCase` or `PurgeExpiredBookingsJob` — all are
+date-sensitive.

@@ -69,6 +69,11 @@ app/
       telemetry_controller.rb   # GET /api/telemetry — last 50 {tool, timestamp}, no auth
       mcp_controller.rb         # POST/GET /api/mcp — see docs/architecture/mcp.md
       hire_controller.rb        # POST /api/hire — the endpoint /AGENTS.md points agents at
+  jobs/
+    purge_expired_bookings_job.rb  # daily (config/recurring.yml, production): deletes bookings
+                                # RETENTION_PERIOD (90 days) past their slot — the one value
+                                # the Privacy policy's retention text must read. Emits
+                                # `booking.purged`
   mailers/                      # ContactMailer, MeetingMailer — HTML + text parts, Catppuccin
                                 # Frappé layout styled inline via MailerHelper (clients strip <style>)
   models/
@@ -121,8 +126,8 @@ RSpec, mirroring `app/` and `lib/` under `spec/`; every production file has a sp
 covered by `spec/requests/*`, and there are **no view specs**: a template is covered by the layer
 that renders it. Hostile input goes in `spec/security/`, so add a case there when adding an
 endpoint or a new place input is echoed. Use `travel_to` for anything touching
-`CheckAvailabilityUseCase` or `GetXpYearsUseCase`. Which spec pins which template, the coverage
-floor and the attack suite: `docs/testing.md`.
+`CheckAvailabilityUseCase`, `GetXpYearsUseCase` or `PurgeExpiredBookingsJob`. Which spec pins
+which template, the coverage floor and the attack suite: `docs/testing.md`.
 
 ## Code Style
 
