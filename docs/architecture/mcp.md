@@ -27,4 +27,4 @@ How `/api/mcp` builds its server, proxies the transport, and how tools are shape
   `operations.md`'s **Providers and personal data**. Agents never see the Privacy notice, so a tool
   that takes a person's data also ends its `description` with a sentence pointing at
   `SeoConfig::PRIVACY_POLICY_URL` (and naming any provider the data reaches, as `match_job` names
-  OpenAI); `spec/requests/api/mcp_spec.rb` pins it through `tools/list`.
+  OpenAI). `spec/requests/api/mcp_spec.rb` fails any tool that takes arguments without that link.

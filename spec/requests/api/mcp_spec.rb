@@ -79,14 +79,20 @@ RSpec.describe "Api::Mcp", type: :request do
     expect(tool_names).to contain_exactly("get_resume", "list_services", "check_availability", "schedule_meeting", "match_job")
   end
 
-  # Agents never see the Privacy notice, so the tools that take a person's data say where it goes.
-  it "points schedule_meeting and match_job at the Privacy policy, naming OpenAI on match_job" do
+  # Agents never see the Privacy notice, so a tool that takes a person's data says where it goes.
+  # Here every tool that takes arguments takes a person's data, so a new one fails this until its
+  # description links the Privacy policy.
+  it "points every tool that takes arguments at the Privacy policy, naming OpenAI on match_job" do
     post "/api/mcp", params: rpc(id: 1, method: "tools/list"), headers: headers
 
-    descriptions = response.parsed_body.dig("result", "tools").to_h { |t| [ t["name"], t["description"] ] }
-    expect(descriptions["schedule_meeting"]).to include("#{SeoConfig::SITE_URL}/en/privacy")
-    expect(descriptions["match_job"]).to include("#{SeoConfig::SITE_URL}/en/privacy")
-    expect(descriptions["match_job"]).to include("OpenAI")
+    tools = response.parsed_body.dig("result", "tools")
+    taking_data = tools.select { |t| t.dig("inputSchema", "properties").present? }
+    expect(taking_data.map { |t| t["name"] }).to include("schedule_meeting", "match_job")
+    taking_data.each do |tool|
+      expect(tool["description"]).to include(SeoConfig::PRIVACY_POLICY_URL),
+        "#{tool["name"]} takes arguments but its description doesn't link the Privacy policy"
+    end
+    expect(tools.find { |t| t["name"] == "match_job" }["description"]).to include("OpenAI")
   end
 
   it "calls get_resume and records the connection" do

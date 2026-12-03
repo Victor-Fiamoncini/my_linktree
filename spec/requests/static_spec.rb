@@ -53,7 +53,7 @@ RSpec.describe "Static", type: :request do
   it "links llms.txt to the Privacy policy, which agents read in place of the Privacy notice" do
     get "/llms.txt"
 
-    expect(response.body).to include("#{SeoConfig::SITE_URL}/en/privacy")
+    expect(response.body).to include(SeoConfig::PRIVACY_POLICY_URL)
   end
 
   it "does not serve the AGENTS.md prose at llms.txt" do

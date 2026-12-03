@@ -25,12 +25,13 @@ RSpec.describe AgentsContent do
   describe "interpolation" do
     it "substitutes every URL from SeoConfig, so none is hand-typed in the YAML" do
       config = {
-        content: "%{site_url} %{mcp_endpoint} %{github_url} %{linkedin_url}",
+        content: "%{site_url} %{mcp_endpoint} %{github_url} %{linkedin_url} %{privacy_policy_url}",
         llms_content: "%{site_url}"
       }
 
       expect(described_class.markdown(config: config)).to eq(
-        "#{SeoConfig::SITE_URL} #{SeoConfig::MCP_ENDPOINT} #{SeoConfig::GITHUB_URL} #{SeoConfig::LINKEDIN_URL}"
+        "#{SeoConfig::SITE_URL} #{SeoConfig::MCP_ENDPOINT} #{SeoConfig::GITHUB_URL} #{SeoConfig::LINKEDIN_URL} " \
+        "#{SeoConfig::PRIVACY_POLICY_URL}"
       )
       expect(described_class.llms_txt(config: config)).to eq(SeoConfig::SITE_URL)
     end
