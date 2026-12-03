@@ -1,0 +1,35 @@
+# Edge, errors and logs
+
+Cloudflare, Sentry, Better Stack and the `Rails.event` catalogue.
+
+- **Edge WAF (Cloudflare)**: production sits behind Cloudflare with **Block AI bots** on site-wide,
+  which would 403 agent traffic before it reaches this app. `/api/mcp` is exempted by a
+  dashboard-only Custom Rule (Skip) that must have **both** "All managed rules" and "All Super Bot
+  Fight Mode Rules" checked — the AI-bots block runs under Bot Management, so checking only the
+  first still 403s. It does *not* check "All rate limiting rules", so `/api/mcp` shares the single
+  zone-wide edge rate limit. See [README's Cloudflare section](../../README.md#cloudflare) to verify.
+
+- **Error monitoring (Sentry)**: `config/initializers/sentry.rb` reads the DSN from credentials
+  rather than hardcoding it. There is deliberately no `enabled_patches = [:logger]`, so
+  `Rails.logger` output is *not* mirrored into Sentry — application logs go to Better Stack and
+  Sentry stays scoped to exceptions. The layout emits `Sentry.get_trace_propagation_meta` into
+  `<head>`, ready for a browser-side SDK that isn't wired up yet.
+
+- **Log drain + structured events (Better Stack)**: production only — dev/test never ship anywhere.
+  Application logs are emitted with **Rails 8.1's `Rails.event.notify`**, never the `logtail-rails`
+  API, so no app code names Logtail; the comments in `config/environments/production.rb`,
+  `config/initializers/logtail.rb` and `event_reporter.rb` cover how each environment is wired.
+  `ApplicationController#set_event_context` attaches `request_id`/`ip`/`path`/`user_agent` to every
+  event in a request. PII never goes in a payload raw — `LogRedaction.contact` redacts it, and its
+  key names are load-bearing (see the comment in `app/events/log_redaction.rb`).
+
+  The events: `mcp.request`/`mcp.exception` (`config/initializers/mcp.rb`, covering all five
+  tools), `mcp.meeting.booked`/`mcp.meeting.rejected` (`ScheduleMeetingTool`),
+  `mcp.meeting.budget_exhausted` (`Api::McpController`), `api.error`/
+  `api.rate_limited` (`Api::PublicController`, the latter extended per-endpoint via
+  `rate_limited_event_payload`), `hire.request.received`/`hire.request.rejected`, and
+  `contact.message.sent`/`.rejected`/`contact.rate_limited`/`contact.csrf_rejected`/`contact.error`,
+  `job_match.completed`/`.rejected` (`JobMatchEvents.completed`, called by `Api::JobMatchesController` and
+  `MatchJobTool` and told apart by `surface`) plus `job_match.rate_limited`/`.budget_exhausted`/`.csrf_rejected`/`.error`.
+  Filter-parameter gotcha: any payload key containing `token` is `[FILTERED]`, hence
+  `llm_input`/`llm_output` rather than `input_tokens`.
