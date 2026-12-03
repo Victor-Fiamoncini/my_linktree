@@ -18,7 +18,12 @@ Locale routing, the Privacy policy, and the 404 page.
 - **Privacy policy** (ADR 0001): `/:locale/privacy`, `PrivacyPolicyController#show`, sections as
   **Windows** like the home page. It names `SeoConfig::AUTHOR_NAME` as data controller, links
   `PrivacyPolicy::CONTACT_EMAIL` as a plain `mailto:` and lists the seven LGPD Art. 18 rights; all
-  copy is in the locale files under `privacy_policy.*`. `PrivacyPolicy::VERSION`, an ISO date, is
+  copy is in the locale files under `privacy_policy.*`. The data table and the providers table
+  (LGPD Art. 33) iterate `PrivacyPolicy::DATA_ITEMS` (key → legal basis) and
+  `PrivacyPolicy::PROVIDERS`, so adding a row means a key there plus its text in both locales.
+  The booking row's retention is interpolated from `PurgeExpiredBookingsJob::RETENTION_PERIOD`
+  (`PrivacyPolicy.booking_retention_days`), never typed. Both render through `privacy_policy/_table`: a
+  real `<table>` from 768px up, labelled cards below it. `PrivacyPolicy::VERSION`, an ISO date, is
   the one **policy version**: the page's "Last updated", the sitemap's
   `<lastmod>` for that page (other pages keep `SITE_LAST_MODIFIED`) and the Privacy notice's
   cookie value, so bump it whenever the policy's substance changes. The footer

@@ -51,6 +51,73 @@ RSpec.describe "PrivacyPolicy", type: :request do
     expect(Nokogiri::HTML(response.body).text).to include("Última atualização: 3 de dezembro de 2026")
   end
 
+  describe "the data table" do
+    def data_rows(page)
+      page.css("#data tbody tr").map { |row| row.css("th, td").map { |cell| cell.text.squish } }
+    end
+
+    %w[en pt-BR].each do |locale|
+      it "lists every kind of personal data with a purpose, a legal basis and a retention in #{locale}" do
+        get "/#{locale}/privacy"
+
+        rows = data_rows(page)
+
+        expect(rows.size).to eq(10)
+        expect(rows).to all(satisfy { |cells| cells.size == 4 && cells.none?(&:blank?) })
+        expect(rows.map(&:first).join(" ")).to include("_my_linktree_session", "theme", "privacy_notice", "__cf_bm")
+      end
+    end
+
+    it "pairs each item with an LGPD legal basis" do
+      get "/en/privacy"
+
+      bases = data_rows(page).map { |cells| cells[2] }
+
+      expect(bases).to all(match(/Art\. 7, IX|Art\. 7, V|preference/))
+      expect(bases.join(" ")).to include("Art. 7, IX", "Art. 7, V", "preference")
+    end
+
+    it "states the booking retention from the purge job's constant, not a hard-coded number" do
+      stub_const("PurgeExpiredBookingsJob::RETENTION_PERIOD", 37.days)
+
+      get "/en/privacy"
+      expect(page.at("#data").text).to include("37 days after the meeting")
+
+      get "/pt-BR/privacy"
+      expect(Nokogiri::HTML(response.body).at("#data").text).to include("37 dias após a reunião")
+    end
+  end
+
+  describe "the providers table (LGPD Art. 33)" do
+    {
+      "en" => { "Cloudflare" => "Global network", "Better Stack" => "United States", "Sentry" => "United States",
+                "OpenAI" => "United States", "Resend" => "United States" },
+      "pt-BR" => { "Cloudflare" => "Rede global", "Better Stack" => "Estados Unidos", "Sentry" => "Estados Unidos",
+                   "OpenAI" => "Estados Unidos", "Resend" => "Estados Unidos" }
+    }.each do |locale, countries|
+      it "names all five providers with the country where each processes data in #{locale}" do
+        get "/#{locale}/privacy"
+
+        rows = page.css("#providers tbody tr").to_h do |row|
+          cells = row.css("th, td").map { |cell| cell.text.squish }
+          [ cells.first, cells.last ]
+        end
+
+        expect(rows.keys).to eq(countries.keys)
+        countries.each { |name, country| expect(rows[name]).to include(country) }
+      end
+    end
+
+    it "says Google Search Console runs nothing on the site" do
+      get "/en/privacy"
+
+      expect(page.at("#providers").text.squish).to include("Google Search Console", "runs nothing on this site")
+
+      get "/pt-BR/privacy"
+      expect(Nokogiri::HTML(response.body).at("#providers").text.squish).to include("Google Search Console", "não executa nada neste site")
+    end
+  end
+
   describe "SEO tags" do
     let(:head) { page.at("head") }
 

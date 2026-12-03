@@ -1,0 +1,27 @@
+<%# One of the policy's tables. `columns` are the header labels, `rows` one array of cell texts
+    per row, the first being the row's header. A real <table> from 768px up; narrower, each row
+    stacks into a card whose cells repeat their column label. %>
+<% label_class = "font-pixel text-ctp-overlay1 block text-[13px] uppercase min-[768px]:hidden" %>
+
+<table class="text-ctp-subtext1 block w-full text-base leading-[1.6] min-[768px]:table">
+  <thead class="sr-only min-[768px]:not-sr-only min-[768px]:table-header-group">
+    <tr class="font-pixel text-ctp-text text-left">
+      <% columns.each do |column| %>
+        <th scope="col" class="border-ctp-surface1 border-b-2 py-2 pr-4 align-bottom"><%= column %></th>
+      <% end %>
+    </tr>
+  </thead>
+  <tbody class="block min-[768px]:table-row-group">
+    <% rows.each do |(heading, *cells)| %>
+      <tr class="border-ctp-surface0 grid gap-2 border-b py-4 min-[768px]:table-row">
+        <th scope="row" class="text-ctp-text py-3 pr-4 text-left align-top font-semibold"><%= heading %></th>
+        <% cells.each_with_index do |cell, index| %>
+          <td class="pr-4 align-top min-[768px]:py-3">
+            <span class="<%= label_class %>"><%= columns[index + 1] %></span>
+            <%= cell %>
+          </td>
+        <% end %>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

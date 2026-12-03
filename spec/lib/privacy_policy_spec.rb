@@ -13,4 +13,14 @@ RSpec.describe PrivacyPolicy do
 
     expect(described_class.last_updated).to eq(Date.new(2026, 1, 15))
   end
+
+  it "states the booking retention in days from the purge job's constant" do
+    stub_const("PurgeExpiredBookingsJob::RETENTION_PERIOD", 45.days)
+
+    expect(described_class.booking_retention_days).to eq(45)
+  end
+
+  it "rests every data item on one of the three legal bases" do
+    expect(described_class::DATA_ITEMS.values.uniq).to contain_exactly(:legitimate_interest, :data_subject_request, :preference)
+  end
 end
