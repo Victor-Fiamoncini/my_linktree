@@ -24,4 +24,7 @@ How `/api/mcp` builds its server, proxies the transport, and how tools are shape
 - **Personal data**: a new endpoint, field or tool argument that takes a person's data needs a
   row in `PrivacyPolicy::DATA_ITEMS` and its text in both locales (`docs/architecture/pages.md`),
   and any new provider it reaches needs a `PrivacyPolicy::PROVIDERS` entry and a line in
-  `operations.md`'s **Providers and personal data**.
+  `operations.md`'s **Providers and personal data**. Agents never see the Privacy notice, so a tool
+  that takes a person's data also ends its `description` with a sentence pointing at
+  `SeoConfig::PRIVACY_POLICY_URL` (and naming any provider the data reaches, as `match_job` names
+  OpenAI); `spec/requests/api/mcp_spec.rb` pins it through `tools/list`.

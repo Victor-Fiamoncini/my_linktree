@@ -10,4 +10,5 @@
   `%{github_url}`/`%{linkedin_url}` from `SeoConfig`, so **a literal `%` in either body raises on
   render**. Two hand-written bodies means two chances to drift, so `spec/requests/static_spec.rb`
   guards both: every `Api::McpController::TOOLS` name must appear, and every `SeoConfig::SITE_URL`
-  link must recognize under some HTTP verb.
+  link must recognize under some HTTP verb. `/llms.txt` also links the English Privacy policy, the
+  agent's stand-in for the Privacy notice it never sees (see `mcp.md` for the tool descriptions).

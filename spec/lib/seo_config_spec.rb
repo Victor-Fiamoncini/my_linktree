@@ -7,6 +7,7 @@ RSpec.describe SeoConfig do
     expect(described_class::MCP_ENDPOINT).to eq("#{described_class::SITE_URL}/api/mcp")
     expect(described_class::MCP_ICON_192).to start_with(described_class::SITE_URL)
     expect(described_class::MCP_ICON_512).to start_with(described_class::SITE_URL)
+    expect(described_class::PRIVACY_POLICY_URL).to eq("#{described_class::SITE_URL}/en/privacy")
   end
 
   it "serves every URL over absolute https" do
@@ -14,7 +15,8 @@ RSpec.describe SeoConfig do
       described_class::SITE_URL, described_class::LINKEDIN_URL, described_class::GITHUB_URL,
       described_class::ASHEN_VAULT_RELEASE_URL,
       described_class::MCP_ENDPOINT,
-      described_class::MCP_ICON_192, described_class::MCP_ICON_512
+      described_class::MCP_ICON_192, described_class::MCP_ICON_512,
+      described_class::PRIVACY_POLICY_URL
     ]
 
     expect(urls).to all(start_with("https://"))

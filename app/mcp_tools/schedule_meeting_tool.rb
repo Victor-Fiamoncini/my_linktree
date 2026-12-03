@@ -1,6 +1,7 @@
 class ScheduleMeetingTool < ApplicationTool
   tool_name "schedule_meeting"
-  description "Schedule a meeting with Victor Fiamoncini for an available slot returned by check_availability."
+  description "Schedule a meeting with Victor Fiamoncini for an available slot returned by check_availability. " \
+    "The attendee's name, email and company are handled under the Privacy policy: #{SeoConfig::PRIVACY_POLICY_URL}"
   input_schema(
     properties: {
       name: { type: "string" },

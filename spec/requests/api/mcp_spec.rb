@@ -79,6 +79,16 @@ RSpec.describe "Api::Mcp", type: :request do
     expect(tool_names).to contain_exactly("get_resume", "list_services", "check_availability", "schedule_meeting", "match_job")
   end
 
+  # Agents never see the Privacy notice, so the tools that take a person's data say where it goes.
+  it "points schedule_meeting and match_job at the Privacy policy, naming OpenAI on match_job" do
+    post "/api/mcp", params: rpc(id: 1, method: "tools/list"), headers: headers
+
+    descriptions = response.parsed_body.dig("result", "tools").to_h { |t| [ t["name"], t["description"] ] }
+    expect(descriptions["schedule_meeting"]).to include("#{SeoConfig::SITE_URL}/en/privacy")
+    expect(descriptions["match_job"]).to include("#{SeoConfig::SITE_URL}/en/privacy")
+    expect(descriptions["match_job"]).to include("OpenAI")
+  end
+
   it "calls get_resume and records the connection" do
     expect { call_tool("get_resume") }.to change(AgentConnection, :count).by(1)
 
