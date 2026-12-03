@@ -7,6 +7,10 @@ Where business logic lives, how it fails, and how Zeitwerk names it.
   `GetProfileUseCase` and `ListServicesUseCase` load `config/profile.yml` directly via
   `Rails.application.config_for(:profile)` — there's no `ConfigDatabase` wrapper class.
 
+- **Jobs** (`app/jobs/`) are entry points, like controllers and MCP tools. A job may hold one query
+  and the event that reports it (`PurgeExpiredBookingsJob`); once it branches or needs a
+  collaborator, move the logic into a use case and have the job call it.
+
 - **Errors**: no error hierarchy to speak of — use cases raise plain `ArgumentError` (messages like
   `"Missing required fields"` or `"Slot unavailable"`) for validation/business-rule failures. The
   one exception is `ValidationError` (`app/use_cases/validation_error.rb`), which subclasses it and
