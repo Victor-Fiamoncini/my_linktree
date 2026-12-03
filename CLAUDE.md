@@ -77,6 +77,7 @@ app/
     application_controller.rb   # allow_browser, switch_locale, event context
     static_controller.rb        # AGENTS.md, llms.txt, sitemap.xml
     pages_controller.rb, telemetry_page_controller.rb
+    privacy_policy_controller.rb  # GET /:locale/privacy — the Privacy policy (ADR 0001)
     api/
       base_controller.rb        # abstract: shared 500/400/429 JSON handlers, template-method hooks
       public_controller.rb      # abstract: any client — no CSRF, English replies, `api.*` events
@@ -99,12 +100,13 @@ app/
   mcp_tools/                    # ApplicationTool (abstract) + get_resume, list_services,
                                 # check_availability, schedule_meeting, match_job
   javascript/controllers/       # Stimulus
-  views/                        # layouts/, pages/ (home + partials), telemetry_page/, errors/,
-                                # static/, shared/
+  views/                        # layouts/, pages/ (home + partials), telemetry_page/,
+                                # privacy_policy/, errors/, static/, shared/
 lib/                            # static, request-independent site facts and the text built from
                                 # them. Autoloaded via `config.autoload_lib` — no `Lib::`
                                 # namespace, since these sit directly under lib/.
   seo_config.rb                 # SeoConfig — plain constants (site URL, author, MCP endpoint)
+  privacy_policy.rb             # PrivacyPolicy::VERSION (the policy version) and CONTACT_EMAIL
   agents_content.rb             # renders the two config/agents.yml bodies. Response bodies only:
                                 # the homepage snippet keeps its own copy, deliberately decoupled
 config/
@@ -206,6 +208,14 @@ config/
   `:found` with `Cache-Control: private, no-store` — a cached 301 would pin a browser to one
   language forever. Only `/` is detected, so canonical, `hreflang`, `x-default` and the sitemap
   need no geo awareness.
+- **Privacy policy** (ADR 0001): `/:locale/privacy`, `PrivacyPolicyController#show`, sections as
+  **Windows** like the home page. It names `SeoConfig::AUTHOR_NAME` as data controller, links
+  `PrivacyPolicy::CONTACT_EMAIL` as a plain `mailto:` and lists the seven LGPD Art. 18 rights; all
+  copy is in the locale files under `privacy_policy.*`. `PrivacyPolicy::VERSION`, an ISO date, is
+  the one **policy version**: the page's "Last updated" (`l(..., format: :long)`), the sitemap's
+  `<lastmod>` for that page (other pages keep `SITE_LAST_MODIFIED`) and, once it lands, the
+  Privacy notice's cookie value, so bump it whenever the policy's substance changes. The footer
+  links it on every page, the 404 included. Canonical and hreflang come from the layout.
 - **404 page**: `config.exceptions_app` routes *only* 404s to `ErrorsController#not_found`; every
   other status still falls back to `public/*.html`, as does a 404 page that raises (reported via
   `Rails.error`, source `errors_controller`). There's no `/404` route and no catch-all.

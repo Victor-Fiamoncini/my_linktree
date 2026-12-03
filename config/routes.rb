@@ -24,5 +24,6 @@ Rails.application.routes.draw do
   scope "/:locale", constraints: { locale: /en|pt-BR/ } do
     root "pages#home"
     get "telemetry" => "telemetry_page#show"
+    get "privacy" => "privacy_policy#show", as: :privacy_policy
   end
 end

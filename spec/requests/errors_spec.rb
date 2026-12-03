@@ -30,6 +30,12 @@ RSpec.describe "Errors", type: :request do
     expect(bar.css("[data-traffic-light]").size).to eq(3)
   end
 
+  it "links the footer to the Privacy policy in the 404's own locale" do
+    get "/pt-BR/nope"
+
+    expect(page.css("footer a").map { |link| link["href"] }).to include("/pt-BR/privacy")
+  end
+
   it "renders the Portuguese 404 page under /pt-BR" do
     get "/pt-BR/nope"
 

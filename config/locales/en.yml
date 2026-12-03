@@ -34,6 +34,8 @@ en:
       built_with: "built with"
       back_to_top: "back to top"
       back_to_top_title: "Scroll back to the top of the page"
+      privacy_policy: "privacy"
+      privacy_policy_title: "Read the Privacy Policy"
     game_banner:
       title: "See details and download Ashen Vault, my game"
       pitch: "My PS1-style dungeon crawler RPG is out."
@@ -149,6 +151,33 @@ en:
     loading: "# loading live telemetry..."
     error: "# error: something went wrong while loading live telemetry."
     empty: "# no agent connections yet."
+
+  privacy_policy:
+    title: "Privacy Policy"
+    og_title: "Privacy Policy — Victor Fiamoncini"
+    description: "Who controls the personal data victorfiamon.com.br handles, and how to exercise your rights under Brazil's LGPD."
+    prompt: "$ cat /etc/privacy"
+    heading: "Privacy Policy"
+    intro: "This page explains who is responsible for the personal data this site handles and how you can exercise your rights over it, as Brazil's General Data Protection Law (LGPD, Law No. 13,709/2018) requires."
+    last_updated_html: "Last updated: %{date}"
+    controller:
+      prompt: "$ whoami"
+      heading: "Who's responsible"
+      body_html: "%{name}, the individual who runs this site, is the data controller: the person who decides what personal data is processed here and why."
+      contact_html: "For anything about your data, write to %{email}."
+    rights:
+      prompt: "$ man lgpd"
+      heading: "Your rights"
+      intro: "Under Article 18 of the LGPD, you have the right to:"
+      items:
+        - "Confirm whether your personal data is being processed."
+        - "Access the personal data held about you."
+        - "Correct data that is incomplete, inaccurate or out of date."
+        - "Have your personal data deleted, or anonymized or blocked when it is unnecessary, excessive or processed unlawfully."
+        - "Port your data to another service or product provider."
+        - "Know which public and private parties your data is shared with."
+        - "Complain to Brazil's National Data Protection Authority (ANPD)."
+      exercise_html: "To exercise any of these rights, email %{email}. You'll get an answer within 15 days."
 
   errors:
     not_found:

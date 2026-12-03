@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <% [ [ "", "1.0" ], [ "/telemetry", "0.5" ] ].each do |page, priority| %>
+  <% [
+    [ "", "1.0", SeoConfig::SITE_LAST_MODIFIED ],
+    [ "/telemetry", "0.5", SeoConfig::SITE_LAST_MODIFIED ],
+    [ "/privacy", "0.3", PrivacyPolicy::VERSION ]
+  ].each do |page, priority, last_modified| %>
     <% I18n.available_locales.each do |locale| %>
       <url>
         <loc><%= SeoConfig::SITE_URL %>/<%= locale %><%= page %></loc>
         <% I18n.available_locales.each do |alt_locale| %>
           <xhtml:link rel="alternate" hreflang="<%= alt_locale %>" href="<%= SeoConfig::SITE_URL %>/<%= alt_locale %><%= page %>"/>
         <% end %>
-        <lastmod><%= SeoConfig::SITE_LAST_MODIFIED %></lastmod>
+        <lastmod><%= last_modified %></lastmod>
         <changefreq>monthly</changefreq>
         <priority><%= priority %></priority>
       </url>

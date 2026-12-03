@@ -15,6 +15,25 @@ RSpec.describe "Static", type: :request do
     expect(response.body).to include("<loc>https://www.victorfiamon.com.br/pt-BR</loc>")
   end
 
+  it "lists the Privacy policy in both locales, with hreflang alternates and its own lastmod" do
+    get "/sitemap.xml"
+
+    sitemap = Nokogiri::XML(response.body)
+    sitemap.remove_namespaces!
+    entries = sitemap.css("url").select { |url| url.at("loc").text.end_with?("/privacy") }
+
+    expect(entries.map { |url| url.at("loc").text }).to contain_exactly(
+      "#{SeoConfig::SITE_URL}/en/privacy", "#{SeoConfig::SITE_URL}/pt-BR/privacy"
+    )
+    entries.each do |url|
+      expect(url.css("link").to_h { |link| [ link["hreflang"], link["href"] ] }).to eq(
+        "en" => "#{SeoConfig::SITE_URL}/en/privacy",
+        "pt-BR" => "#{SeoConfig::SITE_URL}/pt-BR/privacy"
+      )
+      expect(url.at("lastmod").text).to eq(PrivacyPolicy::VERSION)
+    end
+  end
+
   it "returns AGENTS.md as markdown" do
     get "/AGENTS.md"
 

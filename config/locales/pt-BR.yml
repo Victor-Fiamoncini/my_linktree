@@ -34,6 +34,8 @@ pt-BR:
       built_with: "feito com"
       back_to_top: "voltar ao topo"
       back_to_top_title: "Voltar ao topo da página"
+      privacy_policy: "privacidade"
+      privacy_policy_title: "Ler a Política de Privacidade"
     game_banner:
       title: "Ver detalhes e baixar Ashen Vault, meu jogo"
       pitch: "Meu RPG dungeon crawler no estilo PS1 foi lançado."
@@ -149,6 +151,33 @@ pt-BR:
     loading: "# carregando telemetria ao vivo..."
     error: "# erro: algo deu errado ao carregar a telemetria ao vivo."
     empty: "# nenhuma conexão de agente ainda."
+
+  privacy_policy:
+    title: "Política de Privacidade"
+    og_title: "Política de Privacidade — Victor Fiamoncini"
+    description: "Quem controla os dados pessoais tratados por victorfiamon.com.br e como exercer seus direitos pela LGPD."
+    prompt: "$ cat /etc/privacy"
+    heading: "Política de Privacidade"
+    intro: "Esta página explica quem é responsável pelos dados pessoais tratados neste site e como você pode exercer seus direitos sobre eles, como exige a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018)."
+    last_updated_html: "Última atualização: %{date}"
+    controller:
+      prompt: "$ whoami"
+      heading: "Quem é o responsável"
+      body_html: "%{name}, a pessoa física que mantém este site, é o controlador dos dados: quem decide quais dados pessoais são tratados aqui e para quê."
+      contact_html: "Para qualquer assunto sobre os seus dados, escreva para %{email}."
+    rights:
+      prompt: "$ man lgpd"
+      heading: "Seus direitos"
+      intro: "Pelo artigo 18 da LGPD, você tem direito a:"
+      items:
+        - "Confirmação da existência de tratamento dos seus dados pessoais."
+        - "Acesso aos dados pessoais mantidos sobre você."
+        - "Correção de dados incompletos, inexatos ou desatualizados."
+        - "Eliminação dos seus dados pessoais, ou sua anonimização ou bloqueio quando forem desnecessários, excessivos ou tratados em desconformidade com a lei."
+        - "Portabilidade dos seus dados a outro fornecedor de serviço ou produto."
+        - "Informação sobre as entidades públicas e privadas com as quais seus dados são compartilhados."
+        - "Peticionar à Autoridade Nacional de Proteção de Dados (ANPD)."
+      exercise_html: "Para exercer qualquer um desses direitos, envie um e-mail para %{email}. Você terá uma resposta em até 15 dias."
 
   errors:
     not_found:
