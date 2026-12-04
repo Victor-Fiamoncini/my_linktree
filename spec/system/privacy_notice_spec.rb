@@ -20,7 +20,7 @@ RSpec.describe "Privacy notice", type: :system do
 
     # Over plain http (local development) the cookie must still be set, so `secure` is left off:
     # it's only added over https (#71).
-    cookie = page.driver.browser.cookies.all["privacy_notice"]
+    cookie = page.driver.browser.cookies["privacy_notice"]
     expect(cookie.value).to eq(PrivacyPolicy::VERSION)
     expect(cookie).not_to be_secure
     expect(cookie.path).to eq("/")

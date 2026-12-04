@@ -40,6 +40,28 @@ RSpec.describe "Api::Mcp", type: :request do
     end
   end
 
+  # The client's mistake, not ours: logged as a warning, never sent to Sentry. mcp 1.12 turned
+  # non-object arguments from a tool result into an `invalid_params` exception.
+  it "logs a client's invalid params as a warning without reporting them to Sentry" do
+    allow(Rails.error).to receive(:report).and_call_original
+
+    events = captured_events { call_tool("match_job", "x") }
+
+    expect(response.parsed_body.dig("error", "code")).to eq(-32602)
+    expect(find_event(events, "mcp.exception")[:payload]).to include(severity: "warn", error_type: "invalid_params")
+    expect(Rails.error).not_to have_received(:report)
+  end
+
+  it "reports a tool that crashes to Sentry as an error" do
+    allow(Rails.error).to receive(:report).and_call_original
+    allow(GetProfileUseCase).to receive(:new).and_raise(StandardError, "boom")
+
+    events = captured_events { call_tool("get_resume") }
+
+    expect(find_event(events, "mcp.exception")[:payload]).to include(severity: "error", error_class: "StandardError", error_message: "boom")
+    expect(Rails.error).to have_received(:report).with(an_instance_of(StandardError), handled: true, source: "mcp")
+  end
+
   it "handles the initialize handshake" do
     post "/api/mcp",
       params: rpc(id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "rspec", version: "1.0" } }),
