@@ -25,7 +25,8 @@ Cloudflare, Sentry, Better Stack and the `Rails.event` catalogue.
   key names are load-bearing (see the comment in `app/events/log_redaction.rb`).
 
   The events: `mcp.request`/`mcp.exception` (`config/initializers/mcp.rb`, covering all five
-  tools), `mcp.meeting.booked`/`mcp.meeting.rejected` (`ScheduleMeetingTool`),
+  tools; an `mcp.exception` for a malformed request, `error_type` `invalid_params` or
+  `invalid_request`, is the client's mistake, so it's `warn` and stays out of Sentry), `mcp.meeting.booked`/`mcp.meeting.rejected` (`ScheduleMeetingTool`),
   `mcp.meeting.budget_exhausted` (`Api::McpController`), `api.error`/
   `api.rate_limited` (`Api::PublicController`, the latter extended per-endpoint via
   `rate_limited_event_payload`), `hire.request.received`/`hire.request.rejected`, and

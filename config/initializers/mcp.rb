@@ -29,13 +29,22 @@ MCP.configure do |config|
 
   # Exceptions inside the MCP server become JSON-RPC error responses and never reach
   # Api::BaseController's rescue_from, so without this they produce no log line and no Sentry event.
+  # A malformed request (`invalid_params`/`invalid_request`, e.g. tool arguments that aren't an
+  # object) is the client's mistake: it's logged as a warning but kept out of Sentry, where any
+  # agent probing the endpoint would otherwise spend the free plan's quota.
+  client_errors = %i[invalid_params invalid_request].freeze
+
   config.exception_reporter = lambda do |exception, _server_context|
-    Rails.error.report(exception, handled: true, source: "mcp")
+    error_type = exception.try(:error_type)
+    client_error = exception.is_a?(MCP::Server::RequestHandlerError) && client_errors.include?(error_type)
+
+    Rails.error.report(exception, handled: true, source: "mcp") unless client_error
 
     Rails.event.notify(
       "mcp.exception",
-      severity: "error",
+      severity: client_error ? "warn" : "error",
       error_class: exception.class.name,
+      error_type: error_type&.to_s,
       error_message: exception.message
     )
   end
