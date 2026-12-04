@@ -39,7 +39,7 @@ and skips, so a **Booking** simply gets no **Calendar event**. `bin/rails google
 | `client_id`     | the Desktop app OAuth client's ID (step 1)  | the same                           |
 | `client_secret` | that client's secret (step 1)               | the same                           |
 | `refresh_token` | printed by `google:authorize` (step 4)      | printed by its own run (step 4)    |
-| `calendar_id`   | the "linktree-dev" calendar's ID (step 3)   | `primary`                          |
+| `calendar_id`   | the "My Linktree" calendar's ID (step 3)    | the same                           |
 | `send_updates`  | `none`: never email a real guest            | `all`: the guest gets the invite   |
 
 `send_updates` is passed to Google as `sendUpdates`, so `externalOnly` works too.
@@ -61,10 +61,11 @@ Done once, by Victor, signed in as the Gmail account that owns the calendar.
    in "Testing", Google expires its refresh tokens after 7 days, and every Calendar sync would then
    start failing a week after setup. Being unverified only means the consent page in step 4 warns
    "Google hasn't verified this app": choose Advanced → "Go to … (unsafe)" to continue.
-3. **Create the "linktree-dev" calendar and get its ID.** In Google Calendar, Other calendars → +
-   → Create new calendar, named "linktree-dev". Its ID is under the calendar's Settings →
-   Integrate calendar → Calendar ID (it ends in `@group.calendar.google.com`). That is
-   development's `calendar_id`, so local testing never touches the real calendar.
+3. **Create the "My Linktree" calendar and get its ID.** In Google Calendar, Other calendars → +
+   → Create new calendar, named "My Linktree". Its ID is under the calendar's Settings →
+   Integrate calendar → Calendar ID (it ends in `@group.calendar.google.com`), not the iCal
+   address next to it. Both environments use it as `calendar_id`, so **Bookings** stay off the
+   main calendar; `send_updates: none` is what keeps local testing from emailing a guest.
 4. **Run `google:authorize` once per environment.** For each of `development` and `production`:
 
    ```bash
