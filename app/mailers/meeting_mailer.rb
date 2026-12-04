@@ -1,4 +1,8 @@
 class MeetingMailer < ApplicationMailer
+  # Sent straight away, before CalendarSyncJob runs, so it promises the Calendar invite rather than
+  # carrying the Meet link (ADR 0002).
+  INVITE_FOLLOWS = "A Google Calendar invite with the Google Meet link will follow in a separate email.".freeze
+
   def confirmation(name:, email:, slot_start:)
     @name = name
     @slot_start = humanize_slot(slot_start)

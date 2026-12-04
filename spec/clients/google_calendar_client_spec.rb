@@ -51,6 +51,30 @@ RSpec.describe GoogleCalendarClient do
         .to raise_error(GoogleCalendarClient::Error) { |error| expect(error.status).to eq(409) }
     end
 
+    it "raises a TransientError for a 5xx or a 429, which are worth retrying" do
+      [ 500, 503, 429 ].each do |status|
+        stub_request(:post, events_url).with(query: hash_including({})).to_return(status:, body: "{}")
+
+        expect { client.insert_event(id: "abc123") }
+          .to raise_error(GoogleCalendarClient::TransientError) { |error| expect(error.status).to eq(status) }
+      end
+    end
+
+    it "raises a plain Error, not a TransientError, for any other 4xx" do
+      stub_request(:post, events_url).with(query: hash_including({})).to_return(status: 403, body: "{}")
+
+      expect { client.insert_event(id: "abc123") }.to raise_error(GoogleCalendarClient::Error) { |error|
+        expect(error).not_to be_a(GoogleCalendarClient::TransientError)
+      }
+    end
+
+    it "turns a network failure into a TransientError without a status" do
+      stub_request(:post, events_url).with(query: hash_including({})).to_timeout
+
+      expect { client.insert_event(id: "abc123") }
+        .to raise_error(GoogleCalendarClient::TransientError, /Calendar event insert failed/) { |error| expect(error.status).to be_nil }
+    end
+
     it "raises with the status when the token exchange fails" do
       stub_request(:post, described_class::TOKEN_ENDPOINT.to_s).to_return(status: 400, body: "{}")
 

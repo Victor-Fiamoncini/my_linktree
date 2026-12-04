@@ -37,6 +37,13 @@ Cloudflare, Sentry, Better Stack and the `Rails.event` catalogue.
   or emails, since the bookings it reports on are already gone.
   `booking.calendar_synced` (`SyncBookingToCalendarUseCase`, run by `CalendarSyncJob`) carries only
   the `booking_id`: the **Calendar event** exists and its ID and Meet link are on the **Booking**.
+  It waits for the Meet link: a pending conference is retried, not reported.
+  `booking.calendar_sync_failed` (`CalendarSyncJob`, `error`) also carries only the `booking_id`:
+  retries ran out (network errors, 5xx, 429, a Meet link still pending) or the failure is permanent
+  (any other 4xx, a cancelled event behind a 409, a Meet request Google gave up on), so Victor
+  creates the **Calendar event** by hand. An `error` event alone does *not* reach Sentry, so the
+  job re-raises after emitting it and sentry-rails' ActiveJob integration captures the exception
+  (its context is the job's arguments, the **Booking** as a GlobalID, never a name or email).
   Severity rides in the payload as `severity:` (`"info"`/`"warn"`/`"error"`), so specs assert it
   together with the rest of the payload.
 

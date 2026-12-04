@@ -3,6 +3,12 @@
 class SyncBookingToCalendarUseCase
   DESCRIPTION = "Booked via my-linktree MCP.".freeze
 
+  # The event exists but Google hasn't attached the Meet link yet: try again later.
+  class MeetLinkPending < StandardError; end
+
+  # The event can't be synced by trying again: Victor creates it by hand.
+  class Failed < StandardError; end
+
   def initialize(calendar_client: GoogleCalendarClient.new, availability_config: Rails.application.config_for(:availability))
     @calendar_client = calendar_client
     @availability_config = availability_config
@@ -16,10 +22,11 @@ class SyncBookingToCalendarUseCase
 
     event_id = event_id_for(booking)
     event = insert_once(event_id, event_body(booking, event_id))
+    meet_url = synced_meet_url!(event)
 
     # The event exists at Google now, so record it without re-running the guest's validations: a
     # row that no longer passes them must not lose track of its Calendar event.
-    booking.update_columns(google_event_id: event.fetch("id"), meet_url: event["hangoutLink"])
+    booking.update_columns(google_event_id: event.fetch("id"), meet_url:)
     Rails.event.notify("booking.calendar_synced", severity: "info", booking_id: booking.id)
   end
 
@@ -33,6 +40,20 @@ class SyncBookingToCalendarUseCase
     raise unless error.status == 409
 
     @calendar_client.get_event(event_id)
+  end
+
+  # Only an event that still stands, with its Meet link, counts as synced. Google keeps a deleted
+  # event's ID, so the event a 409 points at may be one Victor removed.
+  # Returns the Meet link, or raises when the event doesn't count as synced yet (MeetLinkPending)
+  # or never will (Failed).
+  def synced_meet_url!(event)
+    raise Failed, "Calendar event #{event["id"]} was cancelled" if event["status"] == "cancelled"
+    return event["hangoutLink"] if event["hangoutLink"].present?
+
+    conference_status = event.dig("conferenceData", "createRequest", "status", "statusCode")
+    raise MeetLinkPending, "Meet link for Calendar event #{event["id"]} is pending" if conference_status == "pending"
+
+    raise Failed, "Calendar event #{event["id"]} has no Meet link (conference #{conference_status || "missing"})"
   end
 
   # Google accepts base32hex (0-9, a-v) event IDs; hex digits are a subset. The environment is part

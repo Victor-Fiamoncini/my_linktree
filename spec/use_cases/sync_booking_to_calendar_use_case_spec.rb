@@ -53,7 +53,7 @@ RSpec.describe SyncBookingToCalendarUseCase do
   end
 
   it "treats a 409 as success: fetches the existing event for its Meet link and never inserts again" do
-    insert = stub_google_calendar(inserted:, insert_status: 409)
+    insert = stub_google_calendar(inserted:, insert: 409)
 
     use_case.execute(booking:)
 
@@ -63,9 +63,54 @@ RSpec.describe SyncBookingToCalendarUseCase do
   end
 
   it "lets any other Google error propagate, leaving the Booking unsynced" do
-    stub_google_calendar(inserted:, insert_status: 503)
+    stub_google_calendar(inserted:, insert: 503)
 
     expect { use_case.execute(booking:) }.to raise_error(GoogleCalendarClient::Error) { |error| expect(error.status).to eq(503) }
+    expect(booking.reload.google_event_id).to be_nil
+  end
+
+  it "raises MeetLinkPending, records nothing and reports no sync while the Meet link is pending" do
+    stub_google_calendar(inserted:, insert: :pending)
+
+    events = captured_events do
+      expect { use_case.execute(booking:) }.to raise_error(SyncBookingToCalendarUseCase::MeetLinkPending)
+    end
+
+    expect(booking.reload.google_event_id).to be_nil
+    expect(find_event(events, "booking.calendar_synced")).to be_nil
+  end
+
+  it "syncs on a later attempt, once the event fetched after the 409 has its Meet link" do
+    stub_google_calendar(inserted:, insert: [ :pending, 409 ], fetch: :created)
+
+    expect { use_case.execute(booking:) }.to raise_error(SyncBookingToCalendarUseCase::MeetLinkPending)
+    event = find_event(captured_events { use_case.execute(booking:) }, "booking.calendar_synced")
+
+    expect(booking.reload.meet_url).to eq(GoogleCalendarStubs::MEET_URL)
+    expect(event[:payload]).to eq(severity: "info", booking_id: booking.id)
+  end
+
+  it "keeps waiting when the event fetched after the 409 is still pending" do
+    stub_google_calendar(inserted:, insert: 409, fetch: :pending)
+
+    expect { use_case.execute(booking:) }.to raise_error(SyncBookingToCalendarUseCase::MeetLinkPending)
+  end
+
+  it "fails for good when the event behind a 409 was cancelled, and records nothing" do
+    stub_google_calendar(inserted:, insert: 409, fetch: :cancelled)
+
+    events = captured_events do
+      expect { use_case.execute(booking:) }.to raise_error(SyncBookingToCalendarUseCase::Failed, /cancelled/)
+    end
+
+    expect(booking.reload.google_event_id).to be_nil
+    expect(find_event(events, "booking.calendar_synced")).to be_nil
+  end
+
+  it "fails for good when Google gave up on the Meet link" do
+    stub_google_calendar(inserted:, insert: :conference_failed)
+
+    expect { use_case.execute(booking:) }.to raise_error(SyncBookingToCalendarUseCase::Failed, /Meet link/)
     expect(booking.reload.google_event_id).to be_nil
   end
 

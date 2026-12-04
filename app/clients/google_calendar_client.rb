@@ -14,6 +14,12 @@ class GoogleCalendarClient
     end
   end
 
+  # Worth retrying: a 5xx, a 429, or no answer at all (`status` is then nil).
+  class TransientError < Error; end
+
+  NETWORK_ERRORS = [ Net::OpenTimeout, Net::ReadTimeout, SocketError, SystemCallError, OpenSSL::SSL::SSLError, EOFError ].freeze
+  private_constant :NETWORK_ERRORS
+
   def initialize(credentials: Rails.application.credentials.google)
     @credentials = credentials.to_h
   end
@@ -55,9 +61,15 @@ class GoogleCalendarClient
   end
 
   def perform(uri, request, label)
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 15) { |http| http.request(request) }
-    raise Error.new("#{label} failed with HTTP #{response.code}", status: response.code.to_i) unless response.is_a?(Net::HTTPSuccess)
+    response = begin
+      Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 15) { |http| http.request(request) }
+    rescue *NETWORK_ERRORS => error
+      raise TransientError.new("#{label} failed: #{error.class}", status: nil)
+    end
+    return JSON.parse(response.body) if response.is_a?(Net::HTTPSuccess)
 
-    JSON.parse(response.body)
+    status = response.code.to_i
+    error_class = status >= 500 || status == 429 ? TransientError : Error
+    raise error_class.new("#{label} failed with HTTP #{status}", status:)
   end
 end

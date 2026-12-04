@@ -18,6 +18,16 @@ RSpec.describe ScheduleMeetingUseCase do
     expect(subjects).to eq([ "My Linktree - Meeting scheduled", "My Linktree - New meeting booked by Jane" ])
   end
 
+  it "sends the guest's confirmation straight away, saying the Google Calendar invite follows" do
+    perform_enqueued_jobs(only: ActionMailer::MailDeliveryJob) do
+      use_case.execute(name: "Jane", email: "jane@example.com", slot_start: slot_start)
+    end
+
+    confirmation = ActionMailer::Base.deliveries.find { |mail| mail.to == [ "jane@example.com" ] }
+    expect(confirmation.text_part.body.decoded.squish).to include("A Google Calendar invite with the Google Meet link will follow")
+    expect(Booking.sole.google_event_id).to be_nil
+  end
+
   it "mirrors the Booking to Google Calendar after saving, and still sends both emails" do
     stub_google_credentials
     stub_google_calendar

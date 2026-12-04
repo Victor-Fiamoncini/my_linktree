@@ -22,6 +22,12 @@ Where business logic lives, how it fails, and how Zeitwerk names it.
   so `Api::BaseController` rescues it *after* its `StandardError` handler, and `request_locale`
   falls back to the default locale instead of re-raising.
 
+- **Retry signals from background work**: the one place errors form a small hierarchy. The
+  calendar sync's errors tell `CalendarSyncJob` whether to retry, so they're classes rather than
+  messages: `GoogleCalendarClient::TransientError` (a 5xx, a 429, a network failure) subclasses
+  `GoogleCalendarClient::Error` (anything else), and `SyncBookingToCalendarUseCase` raises
+  `MeetLinkPending` (retry) or `Failed` (give up). Retry policy lives in the job, via ActiveJob's
+  `retry_on`/`rescue_from`; the use case only says what happened.
 - **`@/` alias**: none — this is a standard Rails app, autoloaded via Zeitwerk from `app/*`. Every
   directory under `app/` (bar `assets`, `javascript`, `views`) is its own autoload root, so
   `app/use_cases/*.rb` and `app/events/*.rb` define *top-level* constants — `ScheduleMeetingUseCase`,
