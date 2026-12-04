@@ -91,11 +91,11 @@ RSpec.describe "PrivacyPolicy", type: :request do
   describe "the providers table (LGPD Art. 33)" do
     {
       "en" => { "Cloudflare" => "Global network", "Better Stack" => "United States", "Sentry" => "United States",
-                "OpenAI" => "United States", "Resend" => "United States" },
+                "OpenAI" => "United States", "Resend" => "United States", "Google Calendar" => "United States" },
       "pt-BR" => { "Cloudflare" => "Rede global", "Better Stack" => "Estados Unidos", "Sentry" => "Estados Unidos",
-                   "OpenAI" => "Estados Unidos", "Resend" => "Estados Unidos" }
+                   "OpenAI" => "Estados Unidos", "Resend" => "Estados Unidos", "Google Agenda" => "Estados Unidos" }
     }.each do |locale, countries|
-      it "names all five providers with the country where each processes data in #{locale}" do
+      it "names every provider with the country where each processes data in #{locale}" do
         get "/#{locale}/privacy"
 
         rows = page.css("#providers tbody tr").to_h do |row|
@@ -105,6 +105,22 @@ RSpec.describe "PrivacyPolicy", type: :request do
 
         expect(rows.keys).to eq(countries.keys)
         countries.each { |name, country| expect(rows[name]).to include(country) }
+      end
+    end
+
+    # ADR 0002: each Booking is mirrored as a Calendar event on Victor's Google Calendar.
+    {
+      "en" => [ "Google Calendar", [ "name, email and company", "Google Meet link", "until Victor deletes the event", "37 days after the meeting" ] ],
+      "pt-BR" => [ "Google Agenda", [ "nome, o e-mail e a empresa", "link do Google Meet", "até o Victor apagar o evento", "37 dias após a reunião" ] ]
+    }.each do |locale, (name, phrases)|
+      it "says what Google receives from a booking, why, and that its copy outlives the purge in #{locale}" do
+        stub_const("PurgeExpiredBookingsJob::RETENTION_PERIOD", 37.days)
+
+        get "/#{locale}/privacy"
+
+        google = page.css("#providers tbody tr").find { |row| row.at("th").text.squish == name }
+
+        expect(google.text.squish).to include(*phrases)
       end
     end
 

@@ -2,6 +2,7 @@
 <% content_for :og_title, t("privacy_policy.og_title") %>
 <% content_for :description, t("privacy_policy.description") %>
 
+<% retention_days = PrivacyPolicy.booking_retention_days %>
 <% email_link = mail_to(PrivacyPolicy::CONTACT_EMAIL, PrivacyPolicy::CONTACT_EMAIL, class: "link-px [--link-accent:var(--color-ctp-teal)] [overflow-wrap:anywhere]") %>
 
 <main class="flex flex-1 flex-col items-center overflow-x-clip px-5 min-[640px]:px-8 py-16">
@@ -44,7 +45,7 @@
             rows: PrivacyPolicy::DATA_ITEMS.map { |key, basis|
               scope = "privacy_policy.data.items.#{key}"
               [ t("#{scope}.name"), t("#{scope}.purpose"), t("privacy_policy.data.bases.#{basis}"),
-                t("#{scope}.retention", days: PrivacyPolicy.booking_retention_days) ]
+                t("#{scope}.retention", days: retention_days) ]
             } %>
     </div>
   </section>
@@ -61,7 +62,7 @@
         <%= render "table",
               columns: %w[name role country].map { |column| t("privacy_policy.providers.columns.#{column}") },
               rows: PrivacyPolicy::PROVIDERS.map { |key|
-                %w[name role country].map { |field| t("privacy_policy.providers.items.#{key}.#{field}") }
+                %w[name role country].map { |field| t("privacy_policy.providers.items.#{key}.#{field}", days: retention_days) }
               } %>
       </div>
 

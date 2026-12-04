@@ -220,7 +220,7 @@ pt-BR:
         bookings:
           name: "Agendamentos: nome, e-mail e empresa informados a um agente de IA"
           purpose: "Reservar o horário da reunião e enviar o convite."
-          retention: "Apagados automaticamente %{days} dias após a reunião."
+          retention: "Apagados automaticamente %{days} dias após a reunião. O Google Agenda mantém sua própria cópia por mais tempo (veja abaixo)."
         job_match:
           name: "Análise de vaga: a descrição de vaga que você envia"
           purpose: "Enviada à OpenAI para escrever o resumo de aderência que você pediu. Não envie nada confidencial."
@@ -253,6 +253,10 @@ pt-BR:
         resend:
           name: "Resend"
           role: "Envia os e-mails do formulário de contato, dos pedidos de contratação e das reuniões."
+          country: "Estados Unidos"
+        google_calendar:
+          name: "Google Agenda"
+          role: "Recebe o nome, o e-mail e a empresa de quem agenda dentro de um evento na agenda do Victor, para enviar o convite a você e o link do Google Meet. O Google mantém essa cópia até o Victor apagar o evento, mesmo depois de o site apagar o agendamento, %{days} dias após a reunião."
           country: "Estados Unidos"
       search_console: "O Google Search Console dá ao Victor estatísticas agregadas sobre como o site aparece na Pesquisa Google. Ele não executa nada neste site e não cria cookies."
     rights:

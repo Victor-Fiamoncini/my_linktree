@@ -54,4 +54,7 @@ Cloudflare, Sentry, Better Stack and the `Rails.event` catalogue.
   - **OpenAI**: job-match text goes to `/v1/responses` and the embeddings endpoint, **US**.
     `OpenaiClient` doesn't send `store: false`, so OpenAI keeps the response for **30 days**.
   - **Resend**: contact, hire and meeting emails, **US**.
+  - **Google Calendar** (ADR 0002): each **Booking**'s name, email and company, in a **Calendar
+    event** on Victor's calendar, to send the invite and the Meet link; **US**. Kept until Victor
+    deletes the event, so it outlives the **Booking** purge (`RETENTION_PERIOD`).
   - **Google Search Console**: verified outside the page; nothing runs on the site.
