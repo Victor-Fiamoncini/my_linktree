@@ -9,9 +9,10 @@ CI.run do
   step "Security: Importmap vulnerability audit", "bin/importmap audit"
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
 
-  # app/assets/builds/ is gitignored, so a fresh clone has no CSS and the Cuprite
-  # system specs would run against an unstyled page.
-  step "Assets: Tailwind build", "bin/rails tailwindcss:build"
+  # The commit-msg hook checks each commit as it's made; this catches commits made without it.
+  step "Commits: generator notes", "bin/check-generator-note --range"
+
+  # System specs rebuild the Tailwind CSS themselves (before(:suite) in spec/rails_helper.rb).
   step "Tests: RSpec", "bundle exec rspec"
 
 

@@ -1,25 +1,30 @@
-require "simplecov"
+# rspec-rails' generators read .rspec to configure themselves, which runs `--require spec_helper`:
+# without this guard, `bin/rails generate` would start SimpleCov, print a 0% report on exit and fail
+# the coverage floor, burying the generator's own output.
+unless defined?(Rails::Generators)
+  require "simplecov"
 
-# Loaded from the top of this file, before rails_helper pulls in config/environment, so app code
-# is instrumented as it loads.
-SimpleCov.start "rails" do
-  enable_coverage :branch
+  # Loaded from the top of this file, before rails_helper pulls in config/environment, so app code
+  # is instrumented as it loads.
+  SimpleCov.start "rails" do
+    enable_coverage :branch
 
-  # Zeitwerk doesn't eager-load in test, so a file no spec ever touches would otherwise be absent
-  # from the report rather than counted as 0% — exactly the gap coverage exists to surface.
-  # cover both pulls in those unloaded files and scopes the report to app/ and lib/.
-  cover "{app,lib}/**/*.rb"
+    # Zeitwerk doesn't eager-load in test, so a file no spec ever touches would otherwise be absent
+    # from the report rather than counted as 0% — exactly the gap coverage exists to surface.
+    # cover both pulls in those unloaded files and scopes the report to app/ and lib/.
+    cover "{app,lib}/**/*.rb"
 
-  group "Use cases", "app/use_cases"
-  group "MCP tools", "app/mcp_tools"
-  group "Events", "app/events"
+    group "Use cases", "app/use_cases"
+    group "MCP tools", "app/mcp_tools"
+    group "Events", "app/events"
 
-  # A single-file run (bundle exec rspec spec/requests/api/mcp_spec.rb) legitimately covers almost
-  # nothing, so the floor only applies to a whole-suite run — which is what bin/ci does. Set just
-  # under the current 99.75% line / 100% branch, leaving room for the one line that flaps between
-  # a bare rspec run and bin/ci: a ratchet against regressions, not a target to chase.
-  if ARGV.none? { |argument| argument.include?("spec/") }
-    minimum_coverage line: 99, branch: 98
+    # A single-file run (bundle exec rspec spec/requests/api/mcp_spec.rb) legitimately covers almost
+    # nothing, so the floor only applies to a whole-suite run — which is what bin/ci does. Set just
+    # under the current 99.75% line / 100% branch, leaving room for the one line that flaps between
+    # a bare rspec run and bin/ci: a ratchet against regressions, not a target to chase.
+    if ARGV.none? { |argument| argument.include?("spec/") }
+      minimum_coverage line: 99, branch: 98
+    end
   end
 end
 

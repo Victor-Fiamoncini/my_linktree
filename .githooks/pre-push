@@ -1,0 +1,4 @@
+#!/bin/sh
+# Installed by bin/setup (git config core.hooksPath .githooks). The full CI gate runs before
+# anything leaves the machine; `git push --no-verify` skips it.
+exec bin/ci

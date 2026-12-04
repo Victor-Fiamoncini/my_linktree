@@ -34,6 +34,13 @@ pt-BR:
       built_with: "feito com"
       back_to_top: "voltar ao topo"
       back_to_top_title: "Voltar ao topo da página"
+      privacy_policy: "privacidade"
+      privacy_policy_title: "Ler a Política de Privacidade"
+    privacy_notice:
+      heading: "Privacidade"
+      body: "Este site usa apenas cookies essenciais, para segurança e para lembrar o seu tema. Ele mantém logs padrão do servidor e não tem analytics, anúncios nem rastreamento."
+      dismiss: "Entendi"
+      policy_link: "Política de Privacidade"
     game_banner:
       title: "Ver detalhes e baixar Ashen Vault, meu jogo"
       pitch: "Meu RPG dungeon crawler no estilo PS1 foi lançado."
@@ -149,6 +156,118 @@ pt-BR:
     loading: "# carregando telemetria ao vivo..."
     error: "# erro: algo deu errado ao carregar a telemetria ao vivo."
     empty: "# nenhuma conexão de agente ainda."
+
+  privacy_policy:
+    title: "Política de Privacidade"
+    og_title: "Política de Privacidade — Victor Fiamoncini"
+    description: "Quem controla os dados pessoais tratados por victorfiamon.com.br e como exercer seus direitos pela LGPD."
+    prompt: "$ cat /etc/privacy"
+    heading: "Política de Privacidade"
+    intro: "Esta página explica quem é responsável pelos dados pessoais tratados neste site e como você pode exercer seus direitos sobre eles, como exige a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018)."
+    last_updated_html: "Última atualização: %{date}"
+    date_format: "%-d de %B de %Y"
+    controller:
+      prompt: "$ whoami"
+      heading: "Quem é o responsável"
+      body_html: "%{name}, a pessoa física que mantém este site, é o controlador dos dados: quem decide quais dados pessoais são tratados aqui e para quê."
+      contact_html: "Para qualquer assunto sobre os seus dados, escreva para %{email}."
+    data:
+      prompt: "$ ls -la /var/data"
+      heading: "O que este site trata"
+      intro: "Isto é tudo o que o site, ou a rede na frente dele, coleta sobre você, para quê, com qual base legal e por quanto tempo. Não há analytics, anúncios nem rastreamento."
+      columns:
+        item: "Dado"
+        purpose: "Finalidade"
+        basis: "Base legal"
+        retention: "Mantido por"
+      bases:
+        legitimate_interest: "Legítimo interesse (LGPD art. 7º, IX)"
+        data_subject_request: "Procedimentos a seu pedido (LGPD art. 7º, V)"
+        preference: "Uma preferência que você escolheu"
+      items:
+        session_cookie:
+          name: "Cookie _my_linktree_session"
+          purpose: "Guarda o token de segurança que protege os formulários do site contra falsificação de solicitações entre sites (CSRF)."
+          retention: "Até você fechar o navegador."
+        theme_cookie:
+          name: "Cookie theme"
+          purpose: "Lembra o tema de cores que você escolheu."
+          retention: "Um ano, criado só quando você troca o tema."
+        privacy_notice_cookie:
+          name: "Cookie privacy_notice"
+          purpose: "Lembra que você dispensou o Aviso de privacidade desta versão da política."
+          retention: "Um ano, criado só quando você clica em Entendi."
+        cloudflare_cookie:
+          name: "Cookie __cf_bm (Cloudflare)"
+          purpose: "Criado pela Cloudflare para distinguir pessoas de bots automatizados e proteger o site contra abusos."
+          retention: "30 minutos."
+        request_logs:
+          name: "Logs de requisição: endereço IP, user agent do navegador, caminho acessado e id da requisição"
+          purpose: "Manter o site seguro e funcionando: detectar abusos e investigar erros."
+          retention: "3 dias na Better Stack, depois apagados automaticamente."
+        error_reports:
+          name: "Relatórios de erro"
+          purpose: "Quando uma requisição falha, o erro e os detalhes dessa requisição vão para a Sentry para que o bug seja corrigido. Eles podem incluir seu endereço IP, cabeçalhos, cookies e o que você enviou nessa requisição."
+          retention: "30 dias na Sentry, depois apagados automaticamente."
+        contact_form:
+          name: "Formulário de contato: nome, e-mail e mensagem"
+          purpose: "Entregues ao Victor por e-mail para que ele possa responder. Seu e-mail só chega aos logs de requisição em hash e como domínio."
+          retention: "Mantidos na caixa de e-mail do Victor só pelo tempo necessário para responder, ou até você pedir a exclusão."
+        hire_requests:
+          name: "Pedidos de contratação enviados por um agente de IA: nome, contato e briefing"
+          purpose: "Entregues ao Victor por e-mail para que ele possa responder. O contato só chega aos logs de requisição em hash e como domínio."
+          retention: "Mantidos na caixa de e-mail do Victor só pelo tempo necessário para responder, ou até você pedir a exclusão."
+        bookings:
+          name: "Agendamentos: nome, e-mail e empresa informados a um agente de IA"
+          purpose: "Reservar o horário da reunião e enviar o convite."
+          retention: "Apagados automaticamente %{days} dias após a reunião."
+        job_match:
+          name: "Análise de vaga: a descrição de vaga que você envia"
+          purpose: "Enviada à OpenAI para escrever o resumo de aderência que você pediu. Não envie nada confidencial."
+          retention: "Não é armazenada por este site. A OpenAI mantém a requisição por até 30 dias e depois a apaga."
+    providers:
+      prompt: "$ cat /etc/hosts"
+      heading: "Quem mais recebe"
+      intro: "Estes fornecedores tratam dados pessoais em nome do site, alguns fora do Brasil (LGPD art. 33):"
+      columns:
+        name: "Fornecedor"
+        role: "O que faz"
+        country: "Onde trata os dados"
+      items:
+        cloudflare:
+          name: "Cloudflare"
+          role: "Entrega o site e o protege contra ataques e bots."
+          country: "Rede global, a partir do data center mais próximo de você (empresa sediada nos Estados Unidos)"
+        better_stack:
+          name: "Better Stack"
+          role: "Armazena os logs de requisição."
+          country: "Estados Unidos"
+        sentry:
+          name: "Sentry"
+          role: "Armazena os relatórios de erro."
+          country: "Estados Unidos"
+        openai:
+          name: "OpenAI"
+          role: "Escreve os resumos de aderência a vagas."
+          country: "Estados Unidos"
+        resend:
+          name: "Resend"
+          role: "Envia os e-mails do formulário de contato, dos pedidos de contratação e das reuniões."
+          country: "Estados Unidos"
+      search_console: "O Google Search Console dá ao Victor estatísticas agregadas sobre como o site aparece na Pesquisa Google. Ele não executa nada neste site e não cria cookies."
+    rights:
+      prompt: "$ man lgpd"
+      heading: "Seus direitos"
+      intro: "Pelo artigo 18 da LGPD, você tem direito a:"
+      items:
+        - "Confirmação da existência de tratamento dos seus dados pessoais."
+        - "Acesso aos dados pessoais mantidos sobre você."
+        - "Correção de dados incompletos, inexatos ou desatualizados."
+        - "Eliminação dos seus dados pessoais, ou sua anonimização ou bloqueio quando forem desnecessários, excessivos ou tratados em desconformidade com a lei."
+        - "Portabilidade dos seus dados a outro fornecedor de serviço ou produto."
+        - "Informação sobre as entidades públicas e privadas com as quais seus dados são compartilhados."
+        - "Peticionar à Autoridade Nacional de Proteção de Dados (ANPD)."
+      exercise_html: "Para exercer qualquer um desses direitos, envie um e-mail para %{email}."
 
   errors:
     not_found:

@@ -8,6 +8,8 @@ module SeoConfig
   MCP_ENDPOINT = "#{SITE_URL}/api/mcp".freeze
   MCP_ICON_192 = "#{SITE_URL}/web-app-manifest-192x192.png".freeze
   MCP_ICON_512 = "#{SITE_URL}/web-app-manifest-512x512.png".freeze
+  # English, the language agents are answered in (the MCP server and /llms.txt are English-only).
+  PRIVACY_POLICY_URL = "#{SITE_URL}/en/privacy".freeze
 
   # Bump this when page content meaningfully changes — used as the sitemap's
   # <lastmod>, which should reflect real content changes, not request time.

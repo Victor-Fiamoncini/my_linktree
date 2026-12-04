@@ -46,6 +46,7 @@ shared: &shared
 
     - [MCP endpoint](%{mcp_endpoint}): streamable HTTP. Tools: get_resume (profile, work experience and education), list_services (what I take on), check_availability (open meeting slots, timezone-aware), schedule_meeting (book one of those slots), match_job (a cited summary of how I fit a job description).
     - [Live tool-call feed](%{site_url}/en/telemetry): recent MCP tool calls, as they happen.
+    - [Privacy policy](%{privacy_policy_url}): how the data an agent sends on a person's behalf is handled, such as a booking's name, email and company, or a job description passed to OpenAI.
 
     ## If you do not speak MCP
 

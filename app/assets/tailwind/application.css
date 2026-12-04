@@ -304,3 +304,18 @@ dialog::backdrop {
     transform: none;
   }
 }
+
+/* The Privacy notice rises into place in whole-pixel steps as a page renders it */
+@utility animate-rise {
+  animation: rise 240ms steps(4) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+  }
+}

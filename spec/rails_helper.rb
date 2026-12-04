@@ -52,6 +52,16 @@ RSpec.configure do |config|
   # toward another spec's rate limit.
   config.before { Rails.cache.clear }
 
+  # System specs render through the compiled stylesheet in app/assets/builds/, which is gitignored
+  # and goes stale the moment a template gains a new utility class; neither `rspec` nor a spec file
+  # rebuilds it. A stale build fails layout assertions in ways that look like real bugs (a `sticky`
+  # that never sticks), so rebuild it whenever the run includes a system spec.
+  config.before(:suite) do
+    if RSpec.world.example_groups.any? { |group| group.metadata[:type] == :system }
+      system("bin/rails", "tailwindcss:build", out: File::NULL, exception: true)
+    end
+  end
+
   # A cold headless Chrome on a CI runner can take over Ferrum's 10s default to start.
   config.before(:each, type: :system) do
     driven_by(:cuprite, screen_size: [ 1400, 1400 ], options: { process_timeout: 30, timeout: 10 })

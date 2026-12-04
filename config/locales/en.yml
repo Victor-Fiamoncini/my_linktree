@@ -34,6 +34,13 @@ en:
       built_with: "built with"
       back_to_top: "back to top"
       back_to_top_title: "Scroll back to the top of the page"
+      privacy_policy: "privacy"
+      privacy_policy_title: "Read the Privacy Policy"
+    privacy_notice:
+      heading: "Privacy"
+      body: "This site uses only essential cookies, for security and to remember your theme. It keeps standard server logs and has no analytics, ads or tracking."
+      dismiss: "Got it"
+      policy_link: "Privacy Policy"
     game_banner:
       title: "See details and download Ashen Vault, my game"
       pitch: "My PS1-style dungeon crawler RPG is out."
@@ -149,6 +156,118 @@ en:
     loading: "# loading live telemetry..."
     error: "# error: something went wrong while loading live telemetry."
     empty: "# no agent connections yet."
+
+  privacy_policy:
+    title: "Privacy Policy"
+    og_title: "Privacy Policy — Victor Fiamoncini"
+    description: "Who controls the personal data victorfiamon.com.br handles, and how to exercise your rights under Brazil's LGPD."
+    prompt: "$ cat /etc/privacy"
+    heading: "Privacy Policy"
+    intro: "This page explains who is responsible for the personal data this site handles and how you can exercise your rights over it, as Brazil's General Data Protection Law (LGPD, Law No. 13,709/2018) requires."
+    last_updated_html: "Last updated: %{date}"
+    date_format: "%B %-d, %Y"
+    controller:
+      prompt: "$ whoami"
+      heading: "Who's responsible"
+      body_html: "%{name}, the individual who runs this site, is the data controller: the person who decides what personal data is processed here and why."
+      contact_html: "For anything about your data, write to %{email}."
+    data:
+      prompt: "$ ls -la /var/data"
+      heading: "What this site handles"
+      intro: "This is everything the site, or the network in front of it, collects about you, why, on what legal basis, and for how long. There are no analytics, ads or tracking."
+      columns:
+        item: "Data"
+        purpose: "Purpose"
+        basis: "Legal basis"
+        retention: "Kept for"
+      bases:
+        legitimate_interest: "Legitimate interest (LGPD Art. 7, IX)"
+        data_subject_request: "Steps at your request (LGPD Art. 7, V)"
+        preference: "A preference you chose"
+      items:
+        session_cookie:
+          name: "_my_linktree_session cookie"
+          purpose: "Holds the security token that protects the site's forms from cross-site request forgery."
+          retention: "Until you close your browser."
+        theme_cookie:
+          name: "theme cookie"
+          purpose: "Remembers the color theme you picked."
+          retention: "One year, set only when you switch the theme."
+        privacy_notice_cookie:
+          name: "privacy_notice cookie"
+          purpose: "Remembers that you dismissed the Privacy notice for this version of the policy."
+          retention: "One year, set only when you click Got it."
+        cloudflare_cookie:
+          name: "__cf_bm cookie (Cloudflare)"
+          purpose: "Set by Cloudflare to tell people from automated bots and protect the site from abuse."
+          retention: "30 minutes."
+        request_logs:
+          name: "Request logs: IP address, browser user agent, requested path and request id"
+          purpose: "Keeping the site secure and working: spotting abuse and investigating errors."
+          retention: "3 days at Better Stack, then deleted automatically."
+        error_reports:
+          name: "Error reports"
+          purpose: "When a request fails, the error and that request's details go to Sentry so the bug can be fixed. They can include your IP address, headers, cookies and whatever you submitted with that request."
+          retention: "30 days at Sentry, then deleted automatically."
+        contact_form:
+          name: "Contact form: name, email and message"
+          purpose: "Delivered to Victor by email so he can reply. Your email reaches the request logs only hashed and as its domain."
+          retention: "Kept in Victor's mailbox only as long as needed to answer you, or until you ask for deletion."
+        hire_requests:
+          name: "Hire requests sent by an AI agent: name, contact and brief"
+          purpose: "Delivered to Victor by email so he can reply. The contact reaches the request logs only hashed and as its domain."
+          retention: "Kept in Victor's mailbox only as long as needed to answer you, or until you ask for deletion."
+        bookings:
+          name: "Bookings: name, email and company given to an AI agent"
+          purpose: "Holding the meeting slot and sending the invitation."
+          retention: "Deleted automatically %{days} days after the meeting."
+        job_match:
+          name: "Job match: the job description you submit"
+          purpose: "Sent to OpenAI to write the job-fit summary you asked for. Don't submit anything confidential."
+          retention: "Not stored by this site. OpenAI keeps the request for up to 30 days, then deletes it."
+    providers:
+      prompt: "$ cat /etc/hosts"
+      heading: "Who else receives it"
+      intro: "These providers process personal data on the site's behalf, some of them outside Brazil (LGPD Art. 33):"
+      columns:
+        name: "Provider"
+        role: "What it does"
+        country: "Where it processes data"
+      items:
+        cloudflare:
+          name: "Cloudflare"
+          role: "Delivers the site and protects it from attacks and bots."
+          country: "Global network, from the data center nearest you (company based in the United States)"
+        better_stack:
+          name: "Better Stack"
+          role: "Stores the request logs."
+          country: "United States"
+        sentry:
+          name: "Sentry"
+          role: "Stores the error reports."
+          country: "United States"
+        openai:
+          name: "OpenAI"
+          role: "Writes the job-fit summaries."
+          country: "United States"
+        resend:
+          name: "Resend"
+          role: "Sends the contact form, hire request and meeting emails."
+          country: "United States"
+      search_console: "Google Search Console gives Victor aggregate statistics about how the site appears in Google Search. It runs nothing on this site and sets no cookies."
+    rights:
+      prompt: "$ man lgpd"
+      heading: "Your rights"
+      intro: "Under Article 18 of the LGPD, you have the right to:"
+      items:
+        - "Confirm whether your personal data is being processed."
+        - "Access the personal data held about you."
+        - "Correct data that is incomplete, inaccurate or out of date."
+        - "Have your personal data deleted, or anonymized or blocked when it is unnecessary, excessive or processed unlawfully."
+        - "Port your data to another service or product provider."
+        - "Know which public and private parties your data is shared with."
+        - "Complain to Brazil's National Data Protection Authority (ANPD)."
+      exercise_html: "To exercise any of these rights, email %{email}."
 
   errors:
     not_found:

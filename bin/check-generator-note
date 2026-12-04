@@ -1,0 +1,119 @@
+#!/usr/bin/env ruby
+# Enforces CLAUDE.md's generator rule: a commit that adds a file a Rails generator owns names the
+# command in its body, as a "Generated with: bin/rails generate ..." line. For a file no generator
+# fits (a plain Ruby model, say), write "Generated with: none, <why>" instead.
+#
+#   bin/check-generator-note --commit-msg MSG_FILE   # .githooks/commit-msg: the staged additions
+#   bin/check-generator-note --range BASE..HEAD      # CI: every commit in the range
+#   bin/check-generator-note --range                 # bin/ci: this branch, since it left master
+#
+# The range check starts at the commit that added this script; older commits predate the check.
+require "open3"
+
+GENERATED = %r{
+  \A(?:
+    app/(?:models|controllers|helpers|jobs|mailers|channels)/(?!concerns/) |
+    app/javascript/controllers/(?!index\.js\z|application\.js\z) |
+    db/migrate/
+  )
+}x
+NOTE = /^Generated with:/
+
+def git(*args)
+  output, status = Open3.capture2("git", *args)
+  abort "git #{args.join(' ')} failed" unless status.success?
+  output
+end
+
+def generated(paths)
+  paths.lines(chomp: true).grep(GENERATED)
+end
+
+# What the commit being made will sit on. Usually HEAD, but `git commit --amend` replaces HEAD, so
+# its additions count too. Git doesn't tell a commit-msg hook it's amending: the hook `exec`s this
+# script, so its parent is the `git commit` process, and its arguments say. Git accepts any unique
+# prefix of a long option, so `--am` amends as well.
+#
+# Not caught here, so left to the range check in CI and bin/ci: a squash or fixup in
+# `git rebase -i`, where git amends without a --amend argument; and, where /proc is missing (macOS),
+# a message containing " --amend ", since `ps` joins the arguments with spaces.
+VALUED_OPTIONS = %w[-m --message -F --file -c -C -t --template --author --date --trailer].freeze
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+def parent_of_new_commit
+  parent, status = Open3.capture2("git", "rev-parse", "--verify", "--quiet", amending? ? "HEAD^" : "HEAD")
+  status.success? ? parent.chomp : EMPTY_TREE # a root commit: everything in it is an addition
+end
+
+def amending?
+  proc_file = "/proc/#{Process.ppid}/cmdline"
+  args =
+    if File.readable?(proc_file)
+      File.read(proc_file).split("\0")
+    else
+      Open3.capture2("ps", "-o", "args=", "-p", Process.ppid.to_s).first.split
+    end
+  # The value of an option that takes one (`-m "--amend"`) is message text, not a flag.
+  args.each_cons(2).any? do |option, arg|
+    !VALUED_OPTIONS.include?(option) && arg.length >= 4 && "--amend".start_with?(arg)
+  end
+end
+
+# With no range given (bin/ci): this branch's commits since it left master. A worktree or a
+# `git clone -b` has origin/master but maybe no local master; a `--single-branch` clone has
+# neither, and then every commit back to the baseline is checked: slower, never wrong.
+def branch_range
+  base = %w[origin/master master].lazy.filter_map do |ref|
+    output, status = Open3.capture2("git", "merge-base", ref, "HEAD", err: File::NULL)
+    output.chomp if status.success?
+  end.first
+  base ? "#{base}..HEAD" : "HEAD"
+end
+
+def offense(label, files)
+  "#{label} adds generator-owned files without a \"Generated with:\" line:\n" +
+    files.map { |file| "  #{file}" }.join("\n")
+end
+
+mode, argument = ARGV
+offenses =
+  case mode
+  when "--commit-msg"
+    # A merge brings in what the other branch added; its own commits carry (or lack) the notes.
+    exit if File.exist?(git("rev-parse", "--git-path", "MERGE_HEAD").chomp)
+
+    message = File.read(argument).lines.reject { |line| line.start_with?("#") }.join
+    files = generated(git("diff", "--cached", "--name-only", "--diff-filter=A", parent_of_new_commit))
+    files.any? && !message.match?(NOTE) ? [ offense("This commit", files) ] : []
+  when "--range"
+    # Not committed yet: every commit predates the check.
+    path = git("ls-files", "--full-name", "--", __FILE__).chomp
+    exit if path.empty? || !system("git", "cat-file", "-e", "HEAD:#{path}", err: File::NULL)
+
+    # In a shallow clone, git log takes the cut-off commit for a root that adds every file, this
+    # script included, so that commit is no baseline either.
+    shallow_file = git("rev-parse", "--git-path", "shallow").chomp
+    boundaries = File.exist?(shallow_file) ? File.readlines(shallow_file, chomp: true) : []
+    baseline = git("log", "--diff-filter=A", "--format=%H", "--reverse", "--", __FILE__).lines.first&.chomp
+    if baseline.nil? || boundaries.include?(baseline)
+      abort "Can't find the commit that added #{__FILE__}, the baseline the range check starts at. " \
+        "Is this a shallow clone? Fetch more history (git fetch --unshallow) and retry."
+    end
+
+    git("rev-list", "--no-merges", argument || branch_range).lines(chomp: true).filter_map do |sha|
+      next unless system("git", "merge-base", "--is-ancestor", baseline, sha)
+
+      files = generated(git("diff-tree", "--no-commit-id", "--name-only", "--diff-filter=A", "-r", "--root", sha))
+      next if files.empty? || git("log", "-1", "--format=%B", sha).match?(NOTE)
+
+      offense("Commit #{sha[0, 7]}", files)
+    end
+  else
+    abort "usage: bin/check-generator-note --commit-msg MSG_FILE | --range [BASE..HEAD]"
+  end
+
+if offenses.any?
+  warn offenses.join("\n\n")
+  warn "\nName the bin/rails generate command(s) in the body (see CLAUDE.md)."
+  exit 1
+end

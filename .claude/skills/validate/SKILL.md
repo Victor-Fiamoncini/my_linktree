@@ -34,7 +34,7 @@ Configured in `config/ci.rb`: setup, RuboCop, the gem and importmap audits, Brak
 build, the specs. Slower because it starts with `bin/setup --skip-server`. Keep `config/ci.rb` the
 single source of truth — a check added there belongs in the fast path above too.
 
-## Two false alarms to rule out first
+## A false alarm to rule out first
 
 **Postgres must be running.** Every spec run needs the Postgres 16 container from `compose.yml`,
 which doesn't survive a reboot. The symptom is `ActiveRecord::ConnectionNotEstablished`, not a code
@@ -44,11 +44,6 @@ failure:
 docker compose ps --status running --format '{{.Service}}'   # expect: postgres
 docker compose up -d                                          # if it's not listed
 ```
-
-**System specs need the Tailwind build.** `app/assets/builds/` is gitignored, so a fresh clone or
-`git worktree` has no CSS and the Cuprite system specs drive a headless browser against an
-unstyled page — failures like `expect(page).not_to have_button("Reach Out")` read like a broken
-feature but aren't. Fix with `bin/rails tailwindcss:build` (`bin/ci` and `bin/dev` handle it).
 
 ## Reading the results
 

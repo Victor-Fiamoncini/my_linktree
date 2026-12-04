@@ -1,0 +1,21 @@
+<%# The Privacy notice (ADR 0001): informs, never asks for consent. A region, not a dialog: no focus
+    trap, no backdrop. Sticky in <body>, rendered just before the footer, so it floats at the bottom of
+    the viewport while scrolling but rests just above the footer at the end of the page, never
+    covering anything for good. Inside <footer> it would only float while the footer is on screen.
+    data-turbo-temporary keeps it out of Turbo's page cache, so Back after dismissing can't restore it. %>
+<section role="region" aria-labelledby="privacy-notice-heading"
+         class="bg-ctp-crust px-dialog animate-rise sticky bottom-3 z-40 mx-3 mb-3 px-4 pt-5 pb-3 min-[640px]:bottom-5 min-[640px]:mx-8 min-[640px]:mb-5 min-[640px]:px-[26px] min-[640px]:pt-6 min-[640px]:pb-4 min-[720px]:mx-auto min-[720px]:w-[640px]"
+         data-controller="privacy-notice" data-turbo-temporary data-privacy-notice-version-value="<%= PrivacyPolicy::VERSION %>">
+  <h2 id="privacy-notice-heading" class="bg-ctp-teal text-on-accent px-raised-sm absolute -top-[16px] left-[18px] px-2.5 py-0.5 font-pixel text-[15px] font-normal">
+    <%= t("shared.privacy_notice.heading") %>
+  </h2>
+  <p class="text-ctp-text text-sm leading-normal text-pretty min-[640px]:text-[15px] min-[640px]:leading-relaxed"><%= t("shared.privacy_notice.body") %></p>
+  <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 p-1">
+    <button type="button" data-action="privacy-notice#dismiss"
+            class="bg-ctp-teal text-on-accent px-raised press min-h-11 cursor-pointer px-4 font-pixel text-base font-semibold">
+      <%= t("shared.privacy_notice.dismiss") %>
+    </button>
+    <%= link_to t("shared.privacy_notice.policy_link"), privacy_policy_path(locale: I18n.locale),
+          class: "link-px inline-flex min-h-11 items-center text-sm min-[640px]:text-[15px] [--link-accent:var(--color-ctp-teal)]" %>
+  </div>
+</section>

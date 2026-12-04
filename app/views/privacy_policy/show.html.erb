@@ -1,0 +1,96 @@
+<% content_for :title, t("privacy_policy.title") %>
+<% content_for :og_title, t("privacy_policy.og_title") %>
+<% content_for :description, t("privacy_policy.description") %>
+
+<% email_link = mail_to(PrivacyPolicy::CONTACT_EMAIL, PrivacyPolicy::CONTACT_EMAIL, class: "link-px [--link-accent:var(--color-ctp-teal)] [overflow-wrap:anywhere]") %>
+
+<main class="flex flex-1 flex-col items-center overflow-x-clip px-5 min-[640px]:px-8 py-16">
+  <section class="w-full max-w-[1080px]">
+    <%= render "shared/section_heading", tag_name: :h1, prompt: t("privacy_policy.prompt"), heading: t("privacy_policy.heading"), prompt_class: "bg-ctp-teal text-on-accent" %>
+
+    <p class="text-ctp-subtext1 mb-5 text-lg leading-[1.7] text-pretty hyphens-auto min-[640px]:text-justify">
+      <%= t("privacy_policy.intro") %>
+    </p>
+
+    <p class="text-ctp-subtext0 font-pixel text-[15px]">
+      <%= t("privacy_policy.last_updated_html", date: tag.time(l(PrivacyPolicy.last_updated, format: t("privacy_policy.date_format")), datetime: PrivacyPolicy::VERSION)) %>
+    </p>
+  </section>
+
+  <section id="responsible" class="w-full max-w-[1080px] pt-14">
+    <div class="bg-ctp-mantle text-ctp-text px-panel m-1 p-[clamp(20px,4vw,48px)]">
+      <%= render "shared/section_heading", prompt: t("privacy_policy.controller.prompt"), heading: t("privacy_policy.controller.heading"), prompt_class: "bg-ctp-teal text-on-accent" %>
+
+      <p class="text-ctp-subtext1 mb-5 text-lg leading-[1.65] text-pretty hyphens-auto min-[640px]:text-justify">
+        <%= t("privacy_policy.controller.body_html", name: tag.strong(SeoConfig::AUTHOR_NAME, class: "text-ctp-text")) %>
+      </p>
+
+      <p class="text-ctp-subtext1 text-lg leading-[1.65] text-pretty hyphens-auto min-[640px]:text-justify">
+        <%= t("privacy_policy.controller.contact_html", email: email_link) %>
+      </p>
+    </div>
+  </section>
+
+  <section id="data" class="w-full max-w-[1080px] pt-14">
+    <div class="bg-ctp-mantle text-ctp-text px-panel m-1 p-[clamp(20px,4vw,48px)]">
+      <%= render "shared/section_heading", prompt: t("privacy_policy.data.prompt"), heading: t("privacy_policy.data.heading"), prompt_class: "bg-ctp-teal text-on-accent" %>
+
+      <p class="text-ctp-subtext1 mb-7 text-lg leading-[1.65] text-pretty hyphens-auto min-[640px]:text-justify">
+        <%= t("privacy_policy.data.intro") %>
+      </p>
+
+      <%= render "table",
+            columns: %w[item purpose basis retention].map { |column| t("privacy_policy.data.columns.#{column}") },
+            rows: PrivacyPolicy::DATA_ITEMS.map { |key, basis|
+              scope = "privacy_policy.data.items.#{key}"
+              [ t("#{scope}.name"), t("#{scope}.purpose"), t("privacy_policy.data.bases.#{basis}"),
+                t("#{scope}.retention", days: PrivacyPolicy.booking_retention_days) ]
+            } %>
+    </div>
+  </section>
+
+  <section id="providers" class="w-full max-w-[1080px] pt-14">
+    <div class="bg-ctp-mantle text-ctp-text px-panel m-1 p-[clamp(20px,4vw,48px)]">
+      <%= render "shared/section_heading", prompt: t("privacy_policy.providers.prompt"), heading: t("privacy_policy.providers.heading"), prompt_class: "bg-ctp-teal text-on-accent" %>
+
+      <p class="text-ctp-subtext1 mb-7 text-lg leading-[1.65] text-pretty hyphens-auto min-[640px]:text-justify">
+        <%= t("privacy_policy.providers.intro") %>
+      </p>
+
+      <div class="mb-7">
+        <%= render "table",
+              columns: %w[name role country].map { |column| t("privacy_policy.providers.columns.#{column}") },
+              rows: PrivacyPolicy::PROVIDERS.map { |key|
+                %w[name role country].map { |field| t("privacy_policy.providers.items.#{key}.#{field}") }
+              } %>
+      </div>
+
+      <p class="text-ctp-subtext1 text-lg leading-[1.65] text-pretty hyphens-auto min-[640px]:text-justify">
+        <%= t("privacy_policy.providers.search_console") %>
+      </p>
+    </div>
+  </section>
+
+  <section id="rights" class="w-full max-w-[1080px] py-14">
+    <div class="bg-ctp-mantle text-ctp-text px-panel m-1 p-[clamp(20px,4vw,48px)]">
+      <%= render "shared/section_heading", prompt: t("privacy_policy.rights.prompt"), heading: t("privacy_policy.rights.heading"), prompt_class: "bg-ctp-teal text-on-accent" %>
+
+      <p class="text-ctp-subtext1 mb-5 text-lg leading-[1.65] text-pretty hyphens-auto min-[640px]:text-justify">
+        <%= t("privacy_policy.rights.intro") %>
+      </p>
+
+      <ul class="text-ctp-subtext1 mb-7 grid gap-3 text-lg leading-[1.65]">
+        <% t("privacy_policy.rights.items").each do |right| %>
+          <li class="flex gap-3">
+            <span aria-hidden="true" class="text-ctp-teal font-pixel shrink-0">&gt;</span>
+            <span><%= right %></span>
+          </li>
+        <% end %>
+      </ul>
+
+      <p class="text-ctp-subtext1 text-lg leading-[1.65] text-pretty hyphens-auto min-[640px]:text-justify">
+        <%= t("privacy_policy.rights.exercise_html", email: email_link) %>
+      </p>
+    </div>
+  </section>
+</main>

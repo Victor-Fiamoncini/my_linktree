@@ -12,7 +12,8 @@ module AgentsContent
       site_url: SeoConfig::SITE_URL,
       mcp_endpoint: SeoConfig::MCP_ENDPOINT,
       github_url: SeoConfig::GITHUB_URL,
-      linkedin_url: SeoConfig::LINKEDIN_URL
+      linkedin_url: SeoConfig::LINKEDIN_URL,
+      privacy_policy_url: SeoConfig::PRIVACY_POLICY_URL
     }
   end
 

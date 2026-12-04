@@ -1,0 +1,73 @@
+#!/usr/bin/env ruby
+# Screenshots a page of this app at a given viewport, the way the system specs see it: the test
+# environment, a fresh Tailwind build, headless Chrome through Cuprite. For eyeballing a layout,
+# not for asserting on it (that's spec/system/*).
+#
+#   bin/screenshot /en                                  # 1280x800 into tmp/screenshots/
+#   bin/screenshot /pt-BR/privacy 320x640
+#   bin/screenshot /en 1280x800 --full --scale 0.5      # whole page, half size
+#   bin/screenshot /en 320x640 --cookie privacy_notice=2026-12-03
+#   bin/screenshot /en/privacy 1280x800 --selector "#data"  # one element, wherever it sits
+#
+# The Read hook (rtk) blocks files over a few hundred "lines", and for a PNG those are its newline
+# bytes. So the image is shrunk, from --scale (default 1) down, until it holds at most
+# READABLE_LINES of them; the scale it settled on is printed after the path.
+require "optparse"
+
+READABLE_LINES = 200 # 207 has been read fine, 480 was blocked
+MIN_SCALE = 0.2
+
+options = { size: "1280x800", full: false, scale: 1.0, cookies: {} }
+parser = OptionParser.new do |opts|
+  opts.banner = "usage: bin/screenshot PATH [WIDTHxHEIGHT] [--out FILE] [--full | --selector CSS] [--scale N] [--cookie NAME=VALUE]..."
+  opts.on("--out FILE") { |file| options[:out] = file }
+  opts.on("--full", "the whole page, not just the viewport") { options[:full] = true }
+  opts.on("--selector CSS", "just the first element matching CSS, even below the fold") { |css| options[:selector] = css }
+  opts.on("--scale N", Float) { |scale| options[:scale] = scale }
+  opts.on("--cookie NAME=VALUE") { |pair| options[:cookies].store(*pair.split("=", 2)) }
+end
+path, size = parser.parse(ARGV)
+abort parser.banner unless path&.start_with?("/")
+abort "--full and --selector are exclusive" if options[:full] && options[:selector]
+options[:size] = size if size
+width, height = options[:size].split("x").map { |dimension| Integer(dimension) }
+
+ENV["RAILS_ENV"] = "test"
+Dir.chdir(File.expand_path("..", __dir__))
+system("bin/rails", "tailwindcss:build", out: File::NULL, err: File::NULL, exception: true)
+
+require_relative "../config/environment"
+require "capybara/cuprite"
+
+Capybara.server = :puma, { Silent: true }
+Capybara.register_driver(:screenshot) do |app|
+  Capybara::Cuprite::Driver.new(app, window_size: [ width, height ], headless: true)
+end
+
+session = Capybara::Session.new(:screenshot, Rails.application)
+if options[:cookies].any?
+  session.visit("/up")
+  host = URI(session.current_url).host
+  options[:cookies].each { |name, value| session.driver.browser.cookies.set(name:, value:, domain: host) }
+end
+session.visit(path)
+if options[:selector]
+  abort "no element matches #{options[:selector]}" unless session.has_css?(options[:selector], wait: 2)
+  # Sections below the fold stay hidden until scrolled into view (entrance animations), and Ferrum
+  # clips a selector shot to the viewport: so the window grows to the whole page first.
+  session.current_window.resize_to(width, session.evaluate_script("document.documentElement.scrollHeight"))
+end
+sleep 0.5 # let entrance animations settle
+
+out = options[:out] || "tmp/screenshots/#{path.delete_prefix('/').tr('/', '-').presence || 'root'}-#{width}x#{height}.png"
+FileUtils.mkdir_p(File.dirname(out))
+scale = options[:scale]
+loop do
+  session.driver.browser.screenshot(path: out, full: options[:full], selector: options[:selector], scale:)
+  break if File.binread(out).count("\n") <= READABLE_LINES || scale <= MIN_SCALE
+
+  scale = [ (scale * 0.8).round(2), MIN_SCALE ].max
+end
+lines = File.binread(out).count("\n")
+puts "#{File.expand_path(out)} (scale #{scale})"
+warn "still #{lines} lines at the minimum scale; try a smaller viewport or drop --full" if lines > READABLE_LINES

@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CLAUDE_ENV_FILE\" ] && [ -d \"$HOME/.local/share/mise/shims\" ] && echo \"export PATH=\\\"$HOME/.local/share/mise/shims:\\$PATH\\\"\" >> \"$CLAUDE_ENV_FILE\" || true"
+          }
+        ]
+      }
+    ]
+  }
+}

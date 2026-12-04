@@ -65,6 +65,8 @@
 
     <%= yield %>
 
+    <%= render "shared/privacy_notice" if show_privacy_notice? %>
+
     <%= render "shared/footer" %>
   </body>
 </html>
