@@ -28,7 +28,7 @@ RSpec.describe "Theme toggle", type: :system do
 
     # Over plain http (local development) the cookie must still be set, so `secure` is left off:
     # it's only added over https (#71).
-    cookie = page.driver.browser.cookies.all["theme"]
+    cookie = page.driver.browser.cookies["theme"]
     expect(cookie.value).to eq("latte")
     expect(cookie).not_to be_secure
     expect(cookie.path).to eq("/")
