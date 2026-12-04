@@ -26,6 +26,14 @@ RSpec.describe "Theme toggle", type: :system do
     expect(page).to have_css("header nav ul button[aria-pressed='true']")
     expect(background_color).to eq("rgb(239, 241, 245)")
 
+    # Over plain http (local development) the cookie must still be set, so `secure` is left off:
+    # it's only added over https (#71).
+    cookie = page.driver.browser.cookies.all["theme"]
+    expect(cookie.value).to eq("latte")
+    expect(cookie).not_to be_secure
+    expect(cookie.path).to eq("/")
+    expect(cookie.samesite).to eq("Lax")
+
     visit root_path(locale: "en")
 
     expect(page).to have_css('html[data-theme="latte"]', visible: :all)

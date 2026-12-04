@@ -35,7 +35,8 @@ Locale routing, the Privacy policy, and the 404 page.
   is missing or holds anything but `PrivacyPolicy::VERSION`, and the page isn't the Privacy policy
   itself. Deciding on the server means a returning visitor never sees it flash, and the 404 page
   gets it too since it uses the same layout. **Got it** runs `privacy_notice_controller.js`, which
-  writes the cookie like the theme cookie (path `/`, one year, `samesite=lax`) and removes the
+  writes the cookie through `controllers/cookie.js`, like the theme cookie (path `/`, one year,
+  `samesite=lax`, and `secure` over https only, so it still sets over plain http) and removes the
   element; there's deliberately no no-JS fallback. `data-turbo-temporary` keeps it out of Turbo's
   page cache, so pressing Back after dismissing can't bring a cached copy back. It informs and never asks: no Reject, no consent
   state. It's a labelled `role="region"`, never `role="dialog"`/`aria-modal`: no focus trap, no

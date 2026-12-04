@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
+import { setPreferenceCookie } from "controllers/cookie"
 
 // Kept in sync with ThemeHelper::THEME_COLORS
 const THEME_COLORS = { frappe: "#ca9ee6", latte: "#8839ef" }
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 export default class extends Controller {
   static targets = ["toggle", "switch"]
@@ -12,7 +12,7 @@ export default class extends Controller {
     const theme = document.documentElement.dataset.theme === "latte" ? "frappe" : "latte"
 
     document.documentElement.dataset.theme = theme
-    document.cookie = `theme=${theme}; path=/; max-age=${COOKIE_MAX_AGE}; samesite=lax`
+    setPreferenceCookie("theme", theme)
 
     document
       .querySelectorAll('meta[name="theme-color"], meta[name="msapplication-navbutton-color"], meta[name="apple-mobile-web-app-status-bar-style"]')

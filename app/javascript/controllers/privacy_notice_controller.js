@@ -1,6 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365
+import { setPreferenceCookie } from "controllers/cookie"
 
 // Dismisses the Privacy notice: stores the policy version it was shown for, the way
 // theme_controller.js stores the theme, so the server leaves it out until the version changes.
@@ -8,7 +7,7 @@ export default class extends Controller {
   static values = { version: String }
 
   dismiss() {
-    document.cookie = `privacy_notice=${encodeURIComponent(this.versionValue)}; path=/; max-age=${COOKIE_MAX_AGE}; samesite=lax`
+    setPreferenceCookie("privacy_notice", this.versionValue)
 
     this.element.remove()
   }

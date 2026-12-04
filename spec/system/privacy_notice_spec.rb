@@ -3,10 +3,6 @@ require "rails_helper"
 RSpec.describe "Privacy notice", type: :system do
   let(:notice_selector) { "section[role='region'][aria-labelledby='privacy-notice-heading']" }
 
-  def cookie_value(name)
-    page.evaluate_script("document.cookie").split("; ").map { |pair| pair.split("=", 2) }.to_h[name]
-  end
-
   def rect(selector)
     page.evaluate_script(<<~JS)
       (() => { const r = document.querySelector(#{selector.to_json}).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom } })()
@@ -21,7 +17,14 @@ RSpec.describe "Privacy notice", type: :system do
     within(notice_selector) { click_button "Got it" }
 
     expect(page).to have_no_css(notice_selector)
-    expect(cookie_value("privacy_notice")).to eq(PrivacyPolicy::VERSION)
+
+    # Over plain http (local development) the cookie must still be set, so `secure` is left off:
+    # it's only added over https (#71).
+    cookie = page.driver.browser.cookies.all["privacy_notice"]
+    expect(cookie.value).to eq(PrivacyPolicy::VERSION)
+    expect(cookie).not_to be_secure
+    expect(cookie.path).to eq("/")
+    expect(cookie.samesite).to eq("Lax")
 
     visit root_path(locale: "en")
 
