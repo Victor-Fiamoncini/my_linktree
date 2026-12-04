@@ -10,7 +10,7 @@ CI.run do
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
 
   # The commit-msg hook checks each commit as it's made; this catches commits made without it.
-  step "Commits: generator notes", "bin/check-generator-note --range master..HEAD"
+  step "Commits: generator notes", "bin/check-generator-note --range"
 
   # System specs rebuild the Tailwind CSS themselves (before(:suite) in spec/rails_helper.rb).
   step "Tests: RSpec", "bundle exec rspec"

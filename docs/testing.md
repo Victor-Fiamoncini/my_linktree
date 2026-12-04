@@ -36,6 +36,10 @@ injection, CSRF and DoS. Each file sets its `type:` explicitly. Per-endpoint rat
 missing-token CSRF stay in `spec/requests/*`; the suite covers what an attacker can make the app
 *do or spend*. Add a case there when adding an endpoint or a new place input is echoed.
 
+**Scripts**: `spec/bin/` covers the `bin/` scripts that carry their own logic (today
+`bin/check-generator-note`), running each as a subprocess in a throwaway git repository. SimpleCov
+only counts `app/` and `lib/`, so these specs don't move the coverage numbers.
+
 Nothing truncates the test database between runs, so a stray `RAILS_ENV=test bin/rails runner`
 that writes a row will break the specs asserting absolute `AgentConnection` counts. Clean up after
 ad-hoc runner use.
