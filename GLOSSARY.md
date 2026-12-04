@@ -18,6 +18,16 @@ _Avoid_: Terminal, code block, console
 A flat JRPG-style text box with a double outline, used for quotes and spoken or generated text; it is not a **Window**.
 _Avoid_: Quote box, text box, callout
 
+### Scheduling
+
+**Booking**:
+A slot on Victor's calendar that a guest reserved through this site; the site's record of it is the source of truth.
+_Avoid_: Meeting, appointment, reservation
+
+**Calendar event**:
+Google Calendar's copy of a **Booking**, carrying the Google Meet link; it mirrors the **Booking** and never decides whether one exists.
+_Avoid_: Meeting, event, invite
+
 ### Privacy
 
 **Privacy notice**:
