@@ -17,6 +17,7 @@ class ScheduleMeetingUseCase
       raise ArgumentError, "Slot unavailable"
     end
 
+    CalendarSyncJob.perform_later(booking)
     MeetingMailer.confirmation(name: name, email: email, slot_start: slot_start).deliver_later
     MeetingMailer.notification(name: name, email: email, company: company, slot_start: slot_start).deliver_later
 

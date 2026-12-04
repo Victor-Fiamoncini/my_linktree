@@ -35,6 +35,8 @@ Cloudflare, Sentry, Better Stack and the `Rails.event` catalogue.
   `MatchJobTool` and told apart by `surface`) plus `job_match.rate_limited`/`.budget_exhausted`/`.csrf_rejected`/`.error`.
   `booking.purged` (`PurgeExpiredBookingsJob`, daily) carries only the `deleted` count — no names
   or emails, since the bookings it reports on are already gone.
+  `booking.calendar_synced` (`SyncBookingToCalendarUseCase`, run by `CalendarSyncJob`) carries only
+  the `booking_id`: the **Calendar event** exists and its ID and Meet link are on the **Booking**.
   Severity rides in the payload as `severity:` (`"info"`/`"warn"`/`"error"`), so specs assert it
   together with the rest of the payload.
 

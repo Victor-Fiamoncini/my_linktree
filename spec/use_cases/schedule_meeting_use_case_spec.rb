@@ -18,6 +18,30 @@ RSpec.describe ScheduleMeetingUseCase do
     expect(subjects).to eq([ "My Linktree - Meeting scheduled", "My Linktree - New meeting booked by Jane" ])
   end
 
+  it "mirrors the Booking to Google Calendar after saving, and still sends both emails" do
+    stub_google_credentials
+    stub_google_calendar
+
+    perform_enqueued_jobs do
+      result = use_case.execute(name: "Jane", email: "jane@example.com", company: "Acme", slot_start: slot_start)
+
+      expect(result).to eq(name: "Jane", email: "jane@example.com", company: "Acme", slot_start: slot_start)
+    end
+
+    expect(a_request(:post, GoogleCalendarStubs::EVENTS_URL).with(query: { conferenceDataVersion: "1", sendUpdates: "all" }))
+      .to have_been_made.once
+    booking = Booking.sole
+    expect(booking.google_event_id).to match(/\A[0-9a-v]+\z/)
+    expect(booking.meet_url).to eq(GoogleCalendarStubs::MEET_URL)
+    expect(ActionMailer::Base.deliveries.last(2).map(&:to)).to eq([ [ "jane@example.com" ], [ Rails.application.credentials.dig(:mailer, :recipient_email) ] ])
+  end
+
+  it "enqueues the calendar sync for the saved Booking" do
+    use_case.execute(name: "Jane", email: "jane@example.com", slot_start: slot_start)
+
+    assert_enqueued_with(job: CalendarSyncJob, args: [ Booking.sole ])
+  end
+
   it "enqueues confirmation and notification mailer jobs with the given params" do
     use_case.execute(name: "Jane", email: "jane@example.com", company: "Acme", slot_start: slot_start)
 

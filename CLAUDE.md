@@ -74,6 +74,8 @@ app/
                                 # RETENTION_PERIOD (90 days) past their slot — the one value
                                 # the Privacy policy's retention text must read. Emits
                                 # `booking.purged`
+    calendar_sync_job.rb        # queued by ScheduleMeetingUseCase after saving: creates the
+                                # Booking's Calendar event + Meet link (ADR 0002)
   mailers/                      # ContactMailer, MeetingMailer — HTML + text parts, Catppuccin
                                 # Frappé layout styled inline via MailerHelper (clients strip <style>)
   models/
@@ -81,7 +83,8 @@ app/
     agent_connection.rb         # MCP tool-call telemetry
     knowledge_chunk.rb          # RAG corpus: text + 1024-dim pgvector embedding (HNSW, cosine)
     json_rpc_request.rb         # plain object: peeks at an MCP body (method, tool, arguments), rewinds it
-  clients/                      # outbound HTTP: OpenaiEmbedder, OpenaiClient, GithubReadmeClient
+  clients/                      # outbound HTTP: OpenaiEmbedder, OpenaiClient, GithubReadmeClient,
+                                # GoogleCalendarClient
   use_cases/                    # framework-agnostic business logic, constructor-injected deps
   events/                       # everything that exists to serve Rails.event (incl. JobMatchEvents)
   mcp_tools/                    # ApplicationTool (abstract) + get_resume, list_services,

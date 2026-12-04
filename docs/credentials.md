@@ -15,6 +15,12 @@ credentials, not env vars. Edit with `bin/rails credentials:edit --environment <
   secret; never put a real value here. `config.require_master_key = true` in `test.rb` makes a missing key fail at boot
   rather than silently yield empty credentials. Don't set `RAILS_MASTER_KEY` when running specs:
   the env var wins over `test.key` and fails to decrypt.
+The `google` block (development and production, optional) holds `client_id`, `client_secret`,
+`refresh_token`, `calendar_id` and `send_updates` (`all`, `externalOnly` or `none`), read by
+`GoogleCalendarClient` (ADR 0002). With any of them missing, `CalendarSyncJob` logs and skips, so a
+**Booking** simply gets no **Calendar event**. Test has no `google` block; specs stub it with
+`stub_google_credentials` (`spec/support/google_calendar_stubs.rb`).
+
 There is no shared `config/credentials.yml.enc`/`config/master.key`: every environment has its own
 file. **Gotcha**: the bare `bin/rails credentials:edit` edits the current `Rails.env`'s file
 (default: `development`), and in an environment without one it silently creates a new shared pair.
