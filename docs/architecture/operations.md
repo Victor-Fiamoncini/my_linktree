@@ -35,6 +35,15 @@ Cloudflare, Sentry, Better Stack and the `Rails.event` catalogue.
   `MatchJobTool` and told apart by `surface`) plus `job_match.rate_limited`/`.budget_exhausted`/`.csrf_rejected`/`.error`.
   `booking.purged` (`PurgeExpiredBookingsJob`, daily) carries only the `deleted` count — no names
   or emails, since the bookings it reports on are already gone.
+  `booking.calendar_synced` (`SyncBookingToCalendarUseCase`, run by `CalendarSyncJob`) carries only
+  the `booking_id`: the **Calendar event** exists and its ID and Meet link are on the **Booking**.
+  It waits for the Meet link: a pending conference is retried, not reported.
+  `booking.calendar_sync_failed` (`CalendarSyncJob`, `error`) also carries only the `booking_id`:
+  retries ran out (network errors, 5xx, 429, a Meet link still pending) or the failure is permanent
+  (any other 4xx, a cancelled event behind a 409, a Meet request Google gave up on), so Victor
+  creates the **Calendar event** by hand. An `error` event alone does *not* reach Sentry, so the
+  job re-raises after emitting it and sentry-rails' ActiveJob integration captures the exception
+  (its context is the job's arguments, the **Booking** as a GlobalID, never a name or email).
   Severity rides in the payload as `severity:` (`"info"`/`"warn"`/`"error"`), so specs assert it
   together with the rest of the payload.
 
@@ -54,4 +63,7 @@ Cloudflare, Sentry, Better Stack and the `Rails.event` catalogue.
   - **OpenAI**: job-match text goes to `/v1/responses` and the embeddings endpoint, **US**.
     `OpenaiClient` doesn't send `store: false`, so OpenAI keeps the response for **30 days**.
   - **Resend**: contact, hire and meeting emails, **US**.
+  - **Google Calendar** (ADR 0002): each **Booking**'s name, email and company, in a **Calendar
+    event** on Victor's calendar, to send the invite and the Meet link; **US**. Kept until Victor
+    deletes the event, so it outlives the **Booking** purge (`RETENTION_PERIOD`).
   - **Google Search Console**: verified outside the page; nothing runs on the site.

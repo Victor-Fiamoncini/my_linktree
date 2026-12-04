@@ -35,6 +35,9 @@ fit, check availability, and book a meeting directly.
   recent tool calls.
 - **RAG job matcher** — paste a job description and get a cited fit summary built from the resume
   and project READMEs, embedded in Postgres with pgvector.
+- **Google Calendar bookings** — every meeting booked through the site or `schedule_meeting`
+  becomes an event on Victor's calendar with a Google Meet link and an invite to the guest,
+  created by a background job so Google's availability never decides whether a booking succeeds.
 - **Agent-friendly surface** — `/AGENTS.md` and `/llms.txt` point crawlers and agents at the MCP
   endpoint, with `POST /api/hire` as a plain-HTTP fallback.
 - **Pixel-art Catppuccin UI** — Frappé (dark) and Latte themes, English and Brazilian
@@ -49,6 +52,8 @@ fit, check availability, and book a meeting directly.
 - **`mcp`** — official Ruby MCP SDK, driving the MCP server (`/api/mcp`)
 - **OpenAI** (REST: `gpt-6-luna` + `text-embedding-3-small`) — generation and embeddings for the RAG job matcher
   (see [docs/RAG.md](docs/RAG.md))
+- **Google Calendar API** (REST, OAuth refresh token) — a Calendar event with a Meet link for each
+  booking (see [Google Calendar](#google-calendar))
 - **Resend** — transactional email for the contact form and meeting bookings (`:test` delivery in development)
 - **Sentry** (`sentry-ruby`/`sentry-rails`) — exception monitoring, DSN pulled from encrypted credentials
 - **Better Stack** (`logtail-rails`) — production log drain plus structured events on the API/MCP endpoints, emitted with Rails 8.1's `Rails.event`
@@ -75,7 +80,9 @@ app/
 │                              # JobMatchEvents
 ├── mcp_tools/                 # ApplicationTool base + get_resume, list_services, check_availability,
 │                              # schedule_meeting, match_job
-├── clients/                   # outbound HTTP: OpenaiEmbedder, OpenaiClient, GithubReadmeClient
+├── clients/                   # outbound HTTP: OpenaiEmbedder, OpenaiClient, GithubReadmeClient,
+│                              # GoogleCalendarClient, GoogleOauthClient (google:authorize)
+├── jobs/                      # CalendarSyncJob (Booking -> Calendar event), PurgeExpiredBookingsJob
 ├── mailers/                   # ContactMailer, MeetingMailer
 ├── models/                    # Booking (unique slot_start), AgentConnection, KnowledgeChunk,
 │                              # JsonRpcRequest (plain object peeking at an MCP body)
@@ -177,17 +184,25 @@ should contain:
 | `sentry_dsn`                  | placeholder, or a real DSN from your own Sentry project if you want local errors reported |
 | `rag.openai_api_key`          | a real OpenAI API key; see [RAG job matcher](#rag-job-matcher-openai) |
 | `rag.github_token`            | optional, a GitHub token with public read access; without one, README fetches use GitHub's unauthenticated limit of 60 requests/hour |
+| `google.client_id` / `google.client_secret` | optional, a Desktop app OAuth client; see [Google Calendar](#google-calendar) |
+| `google.refresh_token`        | optional, printed by `bin/rails google:authorize` |
+| `google.calendar_id`          | optional, the calendar bookings go to (a dedicated one, not your main calendar) |
+| `google.send_updates`         | `none` locally, so testing never emails a real guest |
 
 Unlike the rest of the table, the `rag.*` keys have to be real to use the feature locally, since
 neither API has a test mode. Both have free allowances that easily cover local use. Without them the app still boots and every other page works, but
 `bin/rails knowledge:ingest` fails and the "Do I fit your role?" form answers with a generic error.
+
+The `google.*` keys are optional: with any of them missing, `CalendarSyncJob` logs and skips, so
+bookings still work and just get no Calendar event.
 
 No `better_stack` key here: the log drain is production-only. Locally the same structured events
 are printed to the Rails log instead (lines like `[mcp.request] {...}`), so you can see exactly
 what production would ship without sending anything.
 
 `config/credentials/production.yml.enc` has the same shape, but with real production values
-(external Postgres connection, real sender/recipient addresses, the `rag.*` keys, and a real
+(external Postgres connection, real sender/recipient addresses, the `rag.*` keys, a `google.*`
+block with its own refresh token and `send_updates: all`, and a real
 `mailer.resend_api_key` — this one *is* used, since production delivers mail through Resend). See
 [Deployment](#deployment) below.
 
@@ -201,6 +216,7 @@ bin/rubocop               # Lint (rubocop-rails-omakase)
 bin/ci                    # Full CI gate: RuboCop, gem + importmap audits, Brakeman, Tailwind build, specs
 bin/rails db:migrate       # Run pending migrations
 bin/rails knowledge:ingest # (Re)embed the RAG corpus; only changed chunks are re-embedded
+bin/rails google:authorize # Mint a Calendar refresh token, once per environment
 ```
 
 ## Deployment
@@ -228,8 +244,8 @@ Secrets split across two mechanisms, depending on who needs them and when:
   `config/credentials/production.key`) hold everything the *app* needs once it's running:
   production Postgres `host`/`port`/`username`/`password`, mailer `sender_email`/`recipient_email`,
   the Resend `resend_api_key`, `sentry_dsn`, `better_stack.source_token` /
-  `better_stack.ingesting_host`, and the RAG job matcher's `rag.openai_api_key` /
-  `rag.github_token`. These are per-environment credentials, separate
+  `better_stack.ingesting_host`, the RAG job matcher's `rag.openai_api_key` /
+  `rag.github_token`, and the Calendar sync's `google.*` block. These are per-environment credentials, separate
   from the dev/test keys — a leaked dev/test key can't
   decrypt production secrets. Edit with:
 
@@ -338,6 +354,40 @@ As with Better Stack, no env var or `config/deploy.yml` change is needed: `RAILS
 already decrypts the file. In Better Stack, watch for `job_match.budget_exhausted`: it means the
 shared web + MCP cap of 100 calls/day was reached (`surface` says which one hit it). A `job_match.error` with `OpenaiClient::Error` and
 `HTTP 429` means OpenAI's rate limit or the project's budget limit was hit.
+
+### Google Calendar
+
+Each **Booking** is mirrored to a Google Calendar event with a Meet link and an invite to the
+guest ([ADR 0002](docs/adr/0002-google-calendar-mirrors-bookings.md)). The `Booking` row stays the
+source of truth: `ScheduleMeetingUseCase` saves it, then queues `CalendarSyncJob`, which creates the
+event through `GoogleCalendarClient`. The event ID is derived from the booking, so a retry never
+creates a second event or sends a second invite. Victor's calendar is a consumer Gmail account, where
+a service account can't invite guests or create Meet links, so the app acts as Victor through an
+OAuth refresh token kept in each environment's credentials:
+
+```yaml
+google:
+  client_id: ...apps.googleusercontent.com
+  client_secret: ...
+  refresh_token: ...              # from bin/rails google:authorize
+  calendar_id: ...@group.calendar.google.com
+  send_updates: all               # `none` in development: never email a real guest
+```
+
+The one-time Google Cloud Console setup (OAuth client, consent screen, the dedicated calendar) and
+the `google:authorize` walkthrough are in [docs/credentials.md](docs/credentials.md#the-google-block).
+Two things are easy to miss:
+
+- **Publish the OAuth app as "In production"** (unverified is fine). In "Testing", Google expires
+  refresh tokens after 7 days and every sync starts failing a week later.
+- **Production needs its own refresh token.** Run `google:authorize` locally with
+  `RAILS_ENV=production` and `config/credentials/production.key` present, save it with
+  `bin/rails credentials:edit --environment production`, then `kamal deploy`. As with the other
+  services, no env var or `config/deploy.yml` change is needed.
+
+In Better Stack, `booking.calendar_synced` marks a successful sync. `booking.calendar_sync_failed`
+means retries ran out or Google refused permanently: the booking exists without an event, so create
+it by hand. The job re-raises after emitting it, so the failure also reaches Sentry.
 
 ### Cloudflare
 

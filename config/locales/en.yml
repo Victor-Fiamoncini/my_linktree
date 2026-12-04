@@ -220,7 +220,7 @@ en:
         bookings:
           name: "Bookings: name, email and company given to an AI agent"
           purpose: "Holding the meeting slot and sending the invitation."
-          retention: "Deleted automatically %{days} days after the meeting."
+          retention: "Deleted automatically %{days} days after the meeting. Google Calendar keeps its own copy longer (see below)."
         job_match:
           name: "Job match: the job description you submit"
           purpose: "Sent to OpenAI to write the job-fit summary you asked for. Don't submit anything confidential."
@@ -253,6 +253,10 @@ en:
         resend:
           name: "Resend"
           role: "Sends the contact form, hire request and meeting emails."
+          country: "United States"
+        google_calendar:
+          name: "Google Calendar"
+          role: "Receives the guest's name, email and company inside a calendar event on Victor's calendar, to send you the calendar invite and the Google Meet link. Google keeps that copy until Victor deletes the event, even after the site deletes the booking, %{days} days after the meeting."
           country: "United States"
       search_console: "Google Search Console gives Victor aggregate statistics about how the site appears in Google Search. It runs nothing on this site and sets no cookies."
     rights:

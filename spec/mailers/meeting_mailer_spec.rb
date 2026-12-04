@@ -14,6 +14,11 @@ RSpec.describe MeetingMailer do
       expect(mail.text_part.body.decoded).to include("Hi Jane,")
     end
 
+    it "says the Google Calendar invite with the Meet link follows, in both parts" do
+      expect(html_text(mail)).to include("A Google Calendar invite with the Google Meet link will follow in a separate email.")
+      expect(mail.text_part.body.decoded.squish).to include("A Google Calendar invite with the Google Meet link will follow in a separate email.")
+    end
+
     it "humanizes the slot into the availability timezone instead of the raw ISO string" do
       expect(html_text(mail)).to include("Wednesday, March 3, 2027 at 9:00 AM (America/Sao_Paulo)")
       expect(mail.body.encoded).not_to include(slot_start)
