@@ -30,8 +30,8 @@ Locale routing, the Privacy policy, and the 404 page.
   cookie value, so bump it whenever the policy's substance changes. The footer
   links it on every page, the 404 included. Canonical and hreflang come from the layout.
 
-- **Privacy notice** (ADR 0001): `shared/_privacy_notice`, rendered at the end of `<body>` in the
-  main layout when `PrivacyNoticeHelper#show_privacy_notice?` says so: the `privacy_notice` cookie
+- **Privacy notice** (ADR 0001): `shared/_privacy_notice`, rendered in `<body>` just before the
+  footer in the main layout when `PrivacyNoticeHelper#show_privacy_notice?` says so: the `privacy_notice` cookie
   is missing or holds anything but `PrivacyPolicy::VERSION`, and the page isn't the Privacy policy
   itself. Deciding on the server means a returning visitor never sees it flash, and the 404 page
   gets it too since it uses the same layout. **Got it** runs `privacy_notice_controller.js`, which
@@ -39,8 +39,10 @@ Locale routing, the Privacy policy, and the 404 page.
   element; there's deliberately no no-JS fallback. `data-turbo-temporary` keeps it out of Turbo's
   page cache, so pressing Back after dismissing can't bring a cached copy back. It informs and never asks: no Reject, no consent
   state. It's a labelled `role="region"`, never `role="dialog"`/`aria-modal`: no focus trap, no
-  backdrop. It's `sticky bottom-*`, not `fixed`, so it floats while scrolling yet takes its own room
-  below the footer, and nothing stays covered for good. It counts as a third Dialog box on the home
+  backdrop. It's `sticky bottom-*`, not `fixed`, so it floats while scrolling yet takes its own room,
+  and nothing stays covered for good. That room is just above the footer, so the footer still ends
+  the page: rendered after it, the room showed as an empty band below the footer (#67). It can't go
+  inside `<footer>`, since a sticky element only floats within its parent. It counts as a third Dialog box on the home
   page (`spec/requests/windows_spec.rb`).
 
 - **404 page**: `config.exceptions_app` routes *only* 404s to `ErrorsController#not_found`; every

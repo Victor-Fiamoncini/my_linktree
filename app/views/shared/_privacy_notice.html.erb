@@ -1,9 +1,10 @@
 <%# The Privacy notice (ADR 0001): informs, never asks for consent. A region, not a dialog: no focus
-    trap, no backdrop. Sticky at the end of <body>, so it floats at the bottom of the viewport while
-    scrolling but takes its own room below the footer, never covering anything for good.
+    trap, no backdrop. Sticky in <body>, rendered just before the footer, so it floats at the bottom of
+    the viewport while scrolling but rests just above the footer at the end of the page, never
+    covering anything for good. Inside <footer> it would only float while the footer is on screen.
     data-turbo-temporary keeps it out of Turbo's page cache, so Back after dismissing can't restore it. %>
 <section role="region" aria-labelledby="privacy-notice-heading"
-         class="bg-ctp-crust px-dialog animate-rise sticky bottom-3 z-40 mx-3 mt-8 mb-3 px-4 pt-5 pb-3 min-[640px]:bottom-5 min-[640px]:mx-8 min-[640px]:mb-5 min-[640px]:px-[26px] min-[640px]:pt-6 min-[640px]:pb-4 min-[720px]:mx-auto min-[720px]:w-[640px]"
+         class="bg-ctp-crust px-dialog animate-rise sticky bottom-3 z-40 mx-3 mb-3 px-4 pt-5 pb-3 min-[640px]:bottom-5 min-[640px]:mx-8 min-[640px]:mb-5 min-[640px]:px-[26px] min-[640px]:pt-6 min-[640px]:pb-4 min-[720px]:mx-auto min-[720px]:w-[640px]"
          data-controller="privacy-notice" data-turbo-temporary data-privacy-notice-version-value="<%= PrivacyPolicy::VERSION %>">
   <h2 id="privacy-notice-heading" class="bg-ctp-teal text-on-accent px-raised-sm absolute -top-[16px] left-[18px] px-2.5 py-0.5 font-pixel text-[15px] font-normal">
     <%= t("shared.privacy_notice.heading") %>

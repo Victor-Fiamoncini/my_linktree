@@ -52,8 +52,11 @@ RSpec.describe "Privacy notice", type: :system do
       expect(control["right"]).to be <= notice["right"]
     end
 
-    # Scrolled to the end, the notice sits below the footer instead of over it.
+    # Scrolled to the end, the notice rests just above the footer: it covers nothing, and the
+    # footer stays the last thing on the page, with no empty band below it.
     page.execute_script("window.scrollTo(0, document.documentElement.scrollHeight)")
-    expect(rect("footer")["bottom"]).to be <= rect(notice_selector)["top"]
+    footer = rect("footer")
+    expect(rect(notice_selector)["bottom"]).to be <= footer["top"]
+    expect(footer["bottom"]).to be_within(1).of(page.evaluate_script("window.innerHeight"))
   end
 end
