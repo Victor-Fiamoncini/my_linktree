@@ -44,17 +44,17 @@ pt-BR:
     game_banner:
       title: "Ver detalhes e baixar Ashen Vault, meu jogo"
       pitch: "Meu RPG dungeon crawler no estilo PS1 foi lançado."
-      cta: "Baixar v1.0.0"
+      cta: "Baixar v2.1.0"
     ashen_vault:
       close: "Fechar"
       prompt: "$ ./ashen-vault --play"
-      version: "v1.0.0"
+      version: "v2.1.0"
       eyebrow: "Um jogo de Victor Fiamoncini"
       heading: "Jogue Ashen Vault"
       logo_alt: "Ashen Vault — beneath the silent bell"
       intro: "Um dungeon crawler em primeira pessoa, lento e atmosférico, com gráficos da era PS1, escrito em Python com raylib. Cada textura, modelo e som é gerado em código."
       cta: "Baixar e jogar"
-      cta_title: "Baixar Ashen Vault v1.0.0 do GitHub Releases"
+      cta_title: "Baixar Ashen Vault v2.1.0 do GitHub Releases"
       platforms: "Linux · Windows · macOS"
     external_link:
       title: "Abrir meu perfil no %{name} em uma nova aba"

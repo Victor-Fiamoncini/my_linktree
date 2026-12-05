@@ -44,17 +44,17 @@ en:
     game_banner:
       title: "See details and download Ashen Vault, my game"
       pitch: "My PS1-style dungeon crawler RPG is out."
-      cta: "Download v1.0.0"
+      cta: "Download v2.1.0"
     ashen_vault:
       close: "Close"
       prompt: "$ ./ashen-vault --play"
-      version: "v1.0.0"
+      version: "v2.1.0"
       eyebrow: "A game by Victor Fiamoncini"
       heading: "Play Ashen Vault"
       logo_alt: "Ashen Vault — beneath the silent bell"
       intro: "A slow, atmospheric first-person dungeon crawler with PS1-era graphics, written in Python with raylib. Every texture, model and sound is generated in code."
       cta: "Download & play"
-      cta_title: "Download Ashen Vault v1.0.0 from GitHub Releases"
+      cta_title: "Download Ashen Vault v2.1.0 from GitHub Releases"
       platforms: "Linux · Windows · macOS"
     external_link:
       title: "Open my %{name} profile in a new tab"

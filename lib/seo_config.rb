@@ -4,7 +4,7 @@ module SeoConfig
   AUTHOR_NAME = "Victor Fiamoncini"
   LINKEDIN_URL = "https://www.linkedin.com/in/victor-fiamoncini-b74b72159"
   GITHUB_URL = "https://github.com/Victor-Fiamoncini"
-  ASHEN_VAULT_RELEASE_URL = "https://github.com/Victor-Fiamoncini/my_ashen_vault/releases/tag/v1.0.0"
+  ASHEN_VAULT_RELEASE_URL = "https://github.com/Victor-Fiamoncini/my_ashen_vault/releases/tag/v2.1.0"
   MCP_ENDPOINT = "#{SITE_URL}/api/mcp".freeze
   MCP_ICON_192 = "#{SITE_URL}/web-app-manifest-192x192.png".freeze
   MCP_ICON_512 = "#{SITE_URL}/web-app-manifest-512x512.png".freeze
