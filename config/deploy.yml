@@ -43,6 +43,12 @@ proxy:
     - www.victorfiamon.com.br
   healthcheck:
     timeout: 120
+  # Options for booting the kamal-proxy container itself, shared by every app on this host. Only
+  # `kamal proxy reboot` applies changes here — `kamal deploy` keeps an already-running proxy.
+  run:
+    # Docker keeps one log file and wipes it at the cap. The default 10m held ~2 days, and this log
+    # is the only record of a Cloudflare 525 (a failed edge-to-origin TLS handshake).
+    log_max_size: "200m"
   # Proxy connects to your container on port 80 by default (matches Dockerfile's EXPOSE 80 / Thruster).
 
 # Credentials for your image host.

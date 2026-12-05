@@ -231,8 +231,13 @@ Each role has a Docker memory cap (`web` 1536m, `job` 768m — ~4x and ~2.2x the
 state), so a bloating process is OOM-killed inside its container rather than starving the host;
 Puma respawns a killed worker, and Kamal's `unless-stopped` restart policy covers the container.
 If restarts show up without a traffic spike, check `docker inspect <container> --format
-'{{.State.OOMKilled}}'` and re-measure with `docker stats` before raising a cap. Docker's log
-rotation needs no config: Kamal defaults every container to `--log-opt max-size=10m`.
+'{{.State.OOMKilled}}'` and re-measure with `docker stats` before raising a cap. Kamal defaults
+every container to `--log-opt max-size=10m`, and Docker keeps a single file, so hitting the cap
+wipes the history. For kamal-proxy that is only ~2 days, as uptime monitors fill it, and its log is
+the only record of edge-to-origin TLS failures (a Cloudflare 525). So `config/deploy.yml` raises
+it to 200m under `proxy.run` (~40 days, under 1% of the disk). `kamal deploy` leaves a running
+proxy alone: apply a change there with `kamal proxy reboot` (a few seconds of downtime; certs live
+in a volume and survive).
 
 A non-interactive `kamal app exec` runs in *every* role's container, so pass `--roles=web` for
 one-off tasks. Interactive commands (the `console`/`shell`/`dbc` aliases) and `kamal app logs -f`
@@ -499,11 +504,15 @@ it by hand. The job re-raises after emitting it, so the failure also reaches Sen
   its ranges in sync with `config/initializers/trusted_proxies.rb`. Verify with:
 
   ```bash
-  curl -s -o /dev/null -w "%{http_code}\n" -k -H "Host: victorfiamon.com.br" https://<VPS_IP>/
+  curl -s -o /dev/null -m 10 -w "%{http_code}\n" \
+    --resolve victorfiamon.com.br:443:<VPS_IP> https://victorfiamon.com.br/
+  echo "exit=$?"
   ```
 
-  A connection timeout/refusal means the firewall is working; a `200` means direct-to-origin access
-  is still open.
+  `000` with `exit=28` (timeout) or `exit=7` (refused) means the firewall is working; any HTTP
+  status means direct-to-origin access is still open. `--resolve` matters: it sends the hostname as
+  SNI, as Cloudflare does. A bare `https://<VPS_IP>/` sends none, kamal-proxy rejects the handshake,
+  and curl prints `000` even with the firewall open.
 
 ---
 
