@@ -172,7 +172,7 @@ GEM
     language_server-protocol (3.17.0.6)
     lint_roller (1.1.0)
     logger (1.7.0)
-    logtail (0.1.23)
+    logtail (0.1.24)
       logger (~> 1.0)
       msgpack (~> 1.0)
     logtail-rack (0.2.10)
@@ -537,7 +537,7 @@ CHECKSUMS
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
   lint_roller (1.1.0) sha256=2c0c845b632a7d172cb849cc90c1bce937a28c5c8ccccb50dfd46a485003cc87
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
-  logtail (0.1.23) sha256=699230000cf71f92d0eebe23af351f4364fed0d577f04d8e38226458767d59e1
+  logtail (0.1.24) sha256=970c81f3e1f99309deef1f551ad7803dcd9e5e533de5f7ed9b6b0a9307418b9e
   logtail-rack (0.2.10) sha256=aaa0813125c0e57d037473a4bc72a675cc598d53845db4c832f805c7c24eaae9
   logtail-rails (0.3.1) sha256=114ac0bb0623043cfd5874ccb25cb62f3679ec85acd8e8e3a290c7779497d201
   loofah (2.25.3) sha256=545f14eef0cc2a7de80df560530d593232b7c07e515c5c4e37532d9cb5b0185c
