@@ -50,12 +50,32 @@ Cloudflare, Sentry, Better Stack and the `Rails.event` catalogue.
   Filter-parameter gotcha: any payload key containing `token` is `[FILTERED]`, hence
   `llm_input`/`llm_output` rather than `input_tokens`.
 
+- **Container logs (journald)**: Better Stack keeps 3 days, so the server's journal keeps the same
+  lines for up to 30. Setup, checks and rollout order:
+  [README's Container logs](../../README.md#container-logs). What not to undo:
+  - **journald, not Docker's default driver.** The default erases a container's log when a deploy
+    replaces it, and its limit is a size, so it can't back a stated retention period. The journal
+    survives deploys and deletes by age.
+  - **The proxy is configured apart.** Kamal's `logging` doesn't reach kamal-proxy, so its driver is
+    in `proxy.run.options`. `log_max_size` there is blank on purpose: removed, Kamal adds its 10m
+    default, and Docker refuses `max-size` with journald. `spec/config/deploy_spec.rb` pins both.
+  - **STDOUT is a Logtail logger too**, so both copies carry the same JSON. Its level is set by hand
+    (Rails skips broadcast loggers), or SQL with its values would reach the journal, and it borrows
+    the main logger's tags, or `job` lines would lose their job ID. Specs never load
+    `production.rb`: check a change by booting production locally with a dummy token.
+  - **TLS verification stays on** for Better Stack: logtail before 0.1.24 skipped it.
+    `spec/config/better_stack_spec.rb` fails if that returns.
+  - **No request parameters in the log context.** The proxy already records query strings, hence
+    "requested address" in the Privacy policy, but message bodies and raw emails stay out.
+
 - **Providers and personal data**: the Privacy policy's providers and retention text
   (`privacy_policy.*` in the locale files) states these facts, so a change here means a change
   there, and a `PrivacyPolicy::VERSION` bump.
   - **Cloudflare**: the edge for every request; sets `__cf_bm` (30 min) for bot management.
   - **Better Stack**: request logs and `Rails.event`s, ingested in **us-west-2**; free plan,
     **3-day** retention.
+  - **The server's journal** (not a provider): the same lines plus kamal-proxy's request log, query
+    strings included, for up to **30 days** (`MaxRetentionSec`, set on the server by hand).
   - **Sentry**: error reports, **US** ingest (`ingest.us.sentry.io`); free plan, **30-day**
     retention. `send_default_pii = true` (`config/initializers/sentry.rb`), so a report carries the
     request's IP, headers, cookies and body, raw: `filter_parameters` and `LogRedaction` don't

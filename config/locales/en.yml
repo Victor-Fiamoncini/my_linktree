@@ -202,9 +202,9 @@ en:
           purpose: "Set by Cloudflare to tell people from automated bots and protect the site from abuse."
           retention: "30 minutes."
         request_logs:
-          name: "Request logs: IP address, browser user agent, requested path and request id"
+          name: "Request logs: IP address, browser user agent, requested address and request id"
           purpose: "Keeping the site secure and working: spotting abuse and investigating errors."
-          retention: "3 days at Better Stack, then deleted automatically."
+          retention: "3 days at Better Stack and up to 30 days on this site's own server, then deleted automatically."
         error_reports:
           name: "Error reports"
           purpose: "When a request fails, the error and that request's details go to Sentry so the bug can be fixed. They can include your IP address, headers, cookies and whatever you submitted with that request."

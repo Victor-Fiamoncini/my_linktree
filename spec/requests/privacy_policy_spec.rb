@@ -77,6 +77,20 @@ RSpec.describe "PrivacyPolicy", type: :request do
       expect(bases.join(" ")).to include("Art. 7, IX", "Art. 7, V", "preference")
     end
 
+    {
+      "en" => [ "Request logs", "requested address", "3 days at Better Stack", "up to 30 days on this site's own server" ],
+      "pt-BR" => [ "Logs de requisição", "endereço acessado", "3 dias na Better Stack", "até 30 dias no próprio servidor do site" ]
+    }.each do |locale, (item, address, better_stack, server)|
+      it "says request logs hold the requested address and how long each place keeps them in #{locale}" do
+        get "/#{locale}/privacy"
+
+        name, _purpose, _basis, retention = data_rows(page).find { |cells| cells.first.start_with?(item) }
+
+        expect(name).to include(address)
+        expect(retention).to include(better_stack, server)
+      end
+    end
+
     it "states the booking retention from the purge job's constant, not a hard-coded number" do
       stub_const("PurgeExpiredBookingsJob::RETENTION_PERIOD", 37.days)
 

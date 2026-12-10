@@ -231,13 +231,8 @@ Each role has a Docker memory cap (`web` 1536m, `job` 768m — ~4x and ~2.2x the
 state), so a bloating process is OOM-killed inside its container rather than starving the host;
 Puma respawns a killed worker, and Kamal's `unless-stopped` restart policy covers the container.
 If restarts show up without a traffic spike, check `docker inspect <container> --format
-'{{.State.OOMKilled}}'` and re-measure with `docker stats` before raising a cap. Kamal defaults
-every container to `--log-opt max-size=10m`, and Docker keeps a single file, so hitting the cap
-wipes the history. For kamal-proxy that is only ~2 days, as uptime monitors fill it, and its log is
-the only record of edge-to-origin TLS failures (a Cloudflare 525). So `config/deploy.yml` raises
-it to 200m under `proxy.run` (~40 days, under 1% of the disk). `kamal deploy` leaves a running
-proxy alone: apply a change there with `kamal proxy reboot` (a few seconds of downtime; certs live
-in a volume and survive).
+'{{.State.OOMKilled}}'` and re-measure with `docker stats` before raising a cap. What led up to it
+is in the [container logs](#container-logs), even after the container is replaced.
 
 A non-interactive `kamal app exec` runs in *every* role's container, so pass `--roles=web` for
 one-off tasks. Interactive commands (the `console`/`shell`/`dbc` aliases) and `kamal app logs -f`
@@ -281,6 +276,59 @@ Before the first deploy: export `KAMAL_REGISTRY_PASSWORD` and `KAMAL_SERVER_IP` 
 the Docker Hub username placeholder in `config/deploy.yml`, and fill in the production credentials
 above with real database connection details.
 
+### Container logs
+
+Every container (`web`, `job` and kamal-proxy) logs to the server's journal through Docker's
+`journald` driver, set in `config/deploy.yml`. The journal survives deploys, holds the same JSON
+lines as [Better Stack](#better-stack) and deletes entries after 30 days. kamal-proxy's log is the
+only record of edge-to-origin TLS failures (a Cloudflare 525).
+
+The limits live on the server, so set them up there once, **before** any container logs to the
+journal: until then nothing enforces the 30 days the Privacy policy states.
+
+```bash
+sudo mkdir -p /etc/systemd/journald.conf.d
+sudo tee /etc/systemd/journald.conf.d/retention.conf <<'CONF'
+[Journal]
+Storage=persistent
+MaxRetentionSec=30day
+MaxFileSec=1day
+SystemMaxUse=2G
+CONF
+sudo systemctl restart systemd-journald
+```
+
+journald only deletes whole files, so daily files keep deletion close to 30 days. At the 2 GB cap
+the oldest entries go early. The limits cover the server's whole journal, SSH and system logs
+included. To check them:
+
+```bash
+systemd-analyze cat-config systemd/journald.conf     # the drop-in is listed last
+ls /var/log/journal                                  # exists, so the journal is on disk
+journalctl --disk-usage
+docker inspect --format '{{.Name}} {{.HostConfig.LogConfig.Type}}' $(docker ps -q)  # journald
+```
+
+To read them, `kamal app logs` and `kamal proxy logs` work as before for running containers. For a
+replaced one, ask the journal on the server:
+
+```bash
+sudo journalctl -F CONTAINER_NAME                    # every container with entries left
+sudo journalctl CONTAINER_NAME=<name> -o cat         # its lines, JSON for the app's own
+sudo journalctl CONTAINER_NAME=kamal-proxy --since "2 days ago" -o cat
+```
+
+Rollout order, on a server whose containers still use Docker's default log driver:
+
+1. Apply the drop-in above and check it.
+2. `kamal deploy`, which moves `web` and `job` to the journal.
+3. `kamal proxy reboot`, since `kamal deploy` leaves a running proxy alone. It takes a few seconds
+   of downtime; certs live in a volume and survive. **It deletes the proxy's current log**, so save
+   anything you need first: `docker logs kamal-proxy > proxy.log 2>&1` on the server.
+
+A week later, check `journalctl --disk-usage` against the 2 GB cap. The proxy alone writes about
+5 MB a day.
+
 ### Better Stack
 
 Production logs are shipped to [Better Stack](https://betterstack.com/logs). To wire up a new
@@ -306,8 +354,12 @@ source:
 
 To verify: **Live tail** on the source should show one `http.request` entry per request, plus the
 app's own structured events (`mcp.request`, `api.rate_limited`, `contact.message.sent`, …).
-`kamal app logs -f` keeps working in parallel — the Better Stack logger broadcasts to STDOUT, so
-the container log is not sacrificed for the drain.
+The same JSON lines go to STDOUT, so `kamal app logs -f` keeps working in parallel and the
+[container logs](#container-logs) hold them after Better Stack's 3 days.
+
+The connection verifies Better Stack's TLS certificate, the gem's default since logtail 0.1.24.
+Never turn that off (`verify_ssl: false` or `INGESTING_VERIFY_SSL=false`): the logs and the source
+token would go to anyone able to intercept it.
 
 Logs are shipped in a background thread and dropped rather than queued if the queue fills, so an
 unreachable Better Stack slows nothing down and takes nothing offline. Leaving `better_stack` out
