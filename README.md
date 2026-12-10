@@ -279,9 +279,10 @@ above with real database connection details.
 ### Container logs
 
 Every container (`web`, `job` and kamal-proxy) logs to the server's journal through Docker's
-`journald` driver, set in `config/deploy.yml`. The journal survives deploys, holds the same JSON
-lines as [Better Stack](#better-stack) and deletes entries after 30 days. kamal-proxy's log is the
-only record of edge-to-origin TLS failures (a Cloudflare 525).
+`journald` driver, set in `config/deploy.yml`. The journal survives deploys and deletes entries
+after 30 days. From `web` and `job` it holds the same JSON lines as [Better Stack](#better-stack).
+kamal-proxy's log exists only there, and is the only record of edge-to-origin TLS failures (a
+Cloudflare 525).
 
 The limits live on the server, so set them up there once, **before** any container logs to the
 journal: until then nothing enforces the 30 days the Privacy policy states.
@@ -305,8 +306,7 @@ included. To check them:
 ```bash
 systemd-analyze cat-config systemd/journald.conf     # the drop-in is listed last
 ls /var/log/journal                                  # exists, so the journal is on disk
-journalctl --disk-usage
-docker inspect --format '{{.Name}} {{.HostConfig.LogConfig.Type}}' $(docker ps -q)  # journald
+sudo journalctl --disk-usage
 ```
 
 To read them, `kamal app logs` and `kamal proxy logs` work as before for running containers. For a
@@ -320,13 +320,21 @@ sudo journalctl CONTAINER_NAME=kamal-proxy --since "2 days ago" -o cat
 
 Rollout order, on a server whose containers still use Docker's default log driver:
 
-1. Apply the drop-in above and check it.
-2. `kamal deploy`, which moves `web` and `job` to the journal.
-3. `kamal proxy reboot`, since `kamal deploy` leaves a running proxy alone. It takes a few seconds
+1. Deploy the Better Stack TLS fix (logtail 0.1.24) alone: it needs nothing on the server.
+2. Apply the drop-in above and check it.
+3. `kamal deploy` the rest, which moves `web` and `job` to the journal and publishes the matching
+   Privacy policy.
+4. `kamal proxy reboot`, since `kamal deploy` leaves a running proxy alone. It takes a few seconds
    of downtime; certs live in a volume and survive. **It deletes the proxy's current log**, so save
    anything you need first: `docker logs kamal-proxy > proxy.log 2>&1` on the server.
 
-A week later, check `journalctl --disk-usage` against the 2 GB cap. The proxy alone writes about
+Then check that every container reports `journald`:
+
+```bash
+docker inspect --format '{{.Name}} {{.HostConfig.LogConfig.Type}}' $(docker ps -q)
+```
+
+A week later, check `sudo journalctl --disk-usage` against the 2 GB cap. The proxy alone writes about
 5 MB a day.
 
 ### Better Stack

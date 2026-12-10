@@ -1,6 +1,6 @@
 # Edge, errors and logs
 
-Cloudflare, Sentry, Better Stack and the `Rails.event` catalogue.
+Cloudflare, Sentry, Better Stack, container logs and the `Rails.event` catalogue.
 
 - **Edge WAF (Cloudflare)**: production sits behind Cloudflare with **Block AI bots** on site-wide,
   which would 403 agent traffic before it reaches this app. `/api/mcp` is exempted by a
@@ -66,7 +66,9 @@ Cloudflare, Sentry, Better Stack and the `Rails.event` catalogue.
   - **TLS verification stays on** for Better Stack: logtail before 0.1.24 skipped it.
     `spec/config/better_stack_spec.rb` fails if that returns.
   - **No request parameters in the log context.** The proxy already records query strings, hence
-    "requested address" in the Privacy policy, but message bodies and raw emails stay out.
+    "requested address" in the Privacy policy, but message bodies and raw emails stay out. That
+    includes job arguments: `log_arguments` is off (`config/application.rb`), since a mail job's are
+    the raw form fields. `spec/config/active_job_spec.rb` pins it.
 
 - **Providers and personal data**: the Privacy policy's providers and retention text
   (`privacy_policy.*` in the locale files) states these facts, so a change here means a change
