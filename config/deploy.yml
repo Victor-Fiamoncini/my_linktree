@@ -27,6 +27,11 @@ servers:
     options:
       memory: 768m
 
+# Both roles log to the server's journal, which survives deploys and deletes entries after 30 days.
+# Set up its drop-in before deploying to a new server (see README's Container logs).
+logging:
+  driver: journald
+
 # Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
 # Remove this section when using multiple web servers and ensure you terminate SSL at your load balancer.
 #
@@ -46,9 +51,11 @@ proxy:
   # Options for booting the kamal-proxy container itself, shared by every app on this host. Only
   # `kamal proxy reboot` applies changes here — `kamal deploy` keeps an already-running proxy.
   run:
-    # Docker keeps one log file and wipes it at the cap. The default 10m held ~2 days, and this log
-    # is the only record of a Cloudflare 525 (a failed edge-to-origin TLS handshake).
-    log_max_size: "200m"
+    # The top-level `logging` doesn't reach this container. Blank, not removed: Kamal would add its
+    # default max-size, which Docker rejects with journald.
+    log_max_size: ""
+    options:
+      log-driver: journald
   # Proxy connects to your container on port 80 by default (matches Dockerfile's EXPOSE 80 / Thruster).
 
 # Credentials for your image host.

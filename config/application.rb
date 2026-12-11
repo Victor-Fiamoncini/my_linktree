@@ -46,6 +46,9 @@ module MyLinktree
     # No attachment ever gets a variant, so there's no image_processing gem or libvips to drive one.
     config.active_storage.variant_processor = :disabled
 
+    # A mail job's arguments are the raw form fields, which the Privacy policy keeps out of the logs.
+    config.active_job.log_arguments = false
+
     # Only 404 gets the localized ERB page; every other status, or a failing 404 page, keeps public/*.html.
     config.exceptions_app = ->(env) do
       public_exceptions = ActionDispatch::PublicExceptions.new(Rails.public_path)
