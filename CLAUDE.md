@@ -125,7 +125,7 @@ Read the matching note before changing its area; each records decisions the code
 - `docs/architecture/agent-surface.md` — `/AGENTS.md`, `/llms.txt`, `config/agents.yml` (a literal `%` raises).
 - `docs/architecture/rag.md` — the job-fit matcher, its corpus and `knowledge:ingest`.
 - `docs/architecture/ui.md` — styling: `px-*` borders, fonts, theme cookie, favicon, breakpoints, Windows and Dialog boxes; any JS that removes or changes an element (Turbo page cache).
-- `docs/architecture/operations.md` — Cloudflare WAF, Sentry, Better Stack, and every `Rails.event` name.
+- `docs/architecture/operations.md` — Cloudflare WAF, Sentry, Better Stack, container logs (journald), and every `Rails.event` name.
 
 ## Testing
 

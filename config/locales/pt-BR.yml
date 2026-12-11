@@ -202,9 +202,9 @@ pt-BR:
           purpose: "Criado pela Cloudflare para distinguir pessoas de bots automatizados e proteger o site contra abusos."
           retention: "30 minutos."
         request_logs:
-          name: "Logs de requisição: endereço IP, user agent do navegador, caminho acessado e id da requisição"
+          name: "Logs de requisição: endereço IP, user agent do navegador, endereço acessado e id da requisição"
           purpose: "Manter o site seguro e funcionando: detectar abusos e investigar erros."
-          retention: "3 dias na Better Stack, depois apagados automaticamente."
+          retention: "3 dias na Better Stack e até 30 dias no próprio servidor do site, depois apagados automaticamente."
         error_reports:
           name: "Relatórios de erro"
           purpose: "Quando uma requisição falha, o erro e os detalhes dessa requisição vão para a Sentry para que o bug seja corrigido. Eles podem incluir seu endereço IP, cabeçalhos, cookies e o que você enviou nessa requisição."
