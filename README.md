@@ -288,24 +288,32 @@ The limits live on the server, so set them up there once, **before** any contain
 journal: until then nothing enforces the 30 days the Privacy policy states.
 
 ```bash
-sudo mkdir -p /etc/systemd/journald.conf.d
-sudo tee /etc/systemd/journald.conf.d/retention.conf <<'CONF'
+sudo mkdir -p /etc/systemd/journald.conf.d /var/log/journal
+sudo tee /etc/systemd/journald.conf.d/30-retention.conf <<'CONF'
 [Journal]
 Storage=persistent
 MaxRetentionSec=30day
 MaxFileSec=1day
 SystemMaxUse=2G
 CONF
+sudo systemd-tmpfiles --create --prefix /var/log/journal
 sudo systemctl restart systemd-journald
 ```
 
 journald only deletes whole files, so daily files keep deletion close to 30 days. At the 2 GB cap
 the oldest entries go early. The limits cover the server's whole journal, SSH and system logs
-included. To check them:
+included, so applying them deletes anything there older than 30 days.
+
+- Raising `MaxRetentionSec` breaks the Privacy policy: change its text and version first.
+- journald's default rate limit stays. A `Suppressed N messages` line from `docker.service` means a
+  burst was dropped.
+
+To check them:
 
 ```bash
-systemd-analyze cat-config systemd/journald.conf     # the drop-in is listed last
-ls /var/log/journal                                  # exists, so the journal is on disk
+# prints the four settings above; if one appears twice, the last line wins
+systemd-analyze cat-config systemd/journald.conf | grep -E '^(Storage|MaxRetentionSec|MaxFileSec|SystemMaxUse)='
+ls /var/log/journal                                  # has a machine-ID directory: the journal is on disk
 sudo journalctl --disk-usage
 ```
 
