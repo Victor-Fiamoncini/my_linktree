@@ -9,6 +9,20 @@ RSpec.describe "Privacy notice", type: :system do
     JS
   end
 
+  # The notice rises 16px into place (`animate-rise`, 240ms in 4px steps). Measured mid-animation,
+  # a slow runner reads it up to 16px low, so let its animations finish before taking a rect. Only
+  # the notice's own: the page also runs infinite ones (blink, hop) that never finish. The async
+  # script times out at Capybara's wait time, so give a slow runner more than the default 2s.
+  def wait_for_animations(selector)
+    using_wait_time(10) do
+      page.evaluate_async_script(<<~JS)
+        const done = arguments[arguments.length - 1];
+        const animations = document.querySelector(#{selector.to_json}).getAnimations();
+        Promise.all(animations.map((a) => a.finished)).then(() => done(true), () => done(true));
+      JS
+    end
+  end
+
   it "hides on Got it, stores the current policy version, and stays gone after a reload" do
     visit root_path(locale: "en")
 
@@ -43,6 +57,8 @@ RSpec.describe "Privacy notice", type: :system do
   it "fits inside a 320px viewport and leaves the end of the page uncovered" do
     page.current_window.resize_to(320, 640)
     visit root_path(locale: "pt-BR")
+    expect(page).to have_css(notice_selector)
+    wait_for_animations(notice_selector)
 
     notice = rect(notice_selector)
     expect(notice["left"]).to be >= 0
